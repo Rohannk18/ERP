@@ -1,0 +1,11 @@
+{
+  "name": "quantum-erp",
+  "version": "1.0.0",
+  "description": "Sales, Inventory, Procurement & Order Fulfilment ERP",
+  "private": true,
+  "scripts": {
+    "dev:backend": "npm --prefix backend start",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build"
+  }
+}
