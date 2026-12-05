@@ -101,7 +101,7 @@ export const PayablesPage: React.FC = () => {
             rows={bills.data ?? []}
             columns={[
               { header: 'Bill', render: r => <span className="font-mono">{r.billCode}</span> },
-              { header: 'Vendor', render: r => <button className="text-emerald-400 hover:underline" onClick={() => openLedger(r.vendorId)}>{r.vendorName}</button> },
+              { header: 'Vendor', render: r => <button className="text-emerald-600 hover:underline" onClick={() => openLedger(r.vendorId)}>{r.vendorName}</button> },
               { header: 'Vendor inv.', render: r => `${r.vendorInvoiceNumber} · ${r.vendorInvoiceDate}` },
               { header: 'PO', render: r => r.poCode ?? '—' },
               { header: 'Match', render: r => <span title={r.matchNotes}><Badge value={r.matchStatus} tone={matchTone(r.matchStatus)} /></span> },
@@ -189,7 +189,7 @@ export const PayablesPage: React.FC = () => {
 
       <Modal open={!!hold} title={`Review ${hold?.billCode ?? ''}`} onClose={() => setHold(null)}>
         {hold && <div className="space-y-4">
-          <p className="text-sm text-amber-300">{hold.matchNotes}</p>
+          <p className="text-sm text-amber-700">{hold.matchNotes}</p>
           <Field label="Note"><TextArea value={hold.note} onChange={e => setHold({ ...hold, note: e.target.value })} placeholder="e.g. Price increase agreed with vendor" /></Field>
           <div className="flex justify-end gap-2"><Button variant="danger" onClick={() => release(false)}>Reject bill</Button><Button onClick={() => release(true)}>Accept and release</Button></div>
         </div>}

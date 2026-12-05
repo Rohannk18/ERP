@@ -97,8 +97,8 @@ export const LeadsPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Users className="w-6 h-6 text-blue-400" />
+          <h1 className="text-2xl font-bold text-slate-50 tracking-tight flex items-center gap-2">
+            <Users className="w-6 h-6 text-blue-600" />
             Lead Management
           </h1>
           <p className="text-xs text-slate-400 mt-1">
@@ -109,7 +109,7 @@ export const LeadsPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/sales/quotations/create')}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow-lg shadow-amber-600/20 transition-all"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all"
           >
             <FileText className="w-4 h-4" />
             Open Quotation Maker
@@ -117,7 +117,7 @@ export const LeadsPage: React.FC = () => {
 
           <button
             onClick={() => setCreateModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs shadow-lg shadow-blue-600/20 transition-all"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs shadow-sm transition-all"
           >
             <Plus className="w-4 h-4" />
             Capture New Lead
@@ -147,7 +147,7 @@ export const LeadsPage: React.FC = () => {
               onClick={() => setSelectedStatus(st)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                 selectedStatus === st
-                  ? 'bg-blue-500/20 text-blue-400 border border-blue-500/50'
+                  ? 'bg-blue-500/20 text-blue-600 border border-blue-500/50'
                   : 'bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-700'
               }`}
             >
@@ -158,7 +158,7 @@ export const LeadsPage: React.FC = () => {
       </div>
 
       {/* Leads Table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="text-slate-400 uppercase tracking-wider border-b border-slate-800 bg-slate-950/60">
@@ -182,9 +182,9 @@ export const LeadsPage: React.FC = () => {
               ) : (
                 filteredLeads.map(lead => (
                   <tr key={lead.id} className="hover:bg-slate-800/50 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-bold text-blue-400">{lead.leadCode}</td>
+                    <td className="py-3.5 px-4 font-mono font-bold text-blue-600">{lead.leadCode}</td>
                     <td className="py-3.5 px-4">
-                      <div className="font-semibold text-white text-sm">{lead.companyName}</div>
+                      <div className="font-semibold text-slate-50 text-sm">{lead.companyName}</div>
                       <div className="text-slate-400">{lead.contactPerson}</div>
                     </td>
                     <td className="py-3.5 px-4">
@@ -200,8 +200,8 @@ export const LeadsPage: React.FC = () => {
                         {lead.leadSource}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-400">
-                      ₹{lead.expectedValue.toLocaleString()}
+                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-600">
+                      ₹{lead.expectedValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                     </td>
                     <td className="py-3.5 px-4">
                       <StatusBadge status={lead.status} />
@@ -211,7 +211,7 @@ export const LeadsPage: React.FC = () => {
                         {/* Direct Create Quotation button */}
                         <button
                           onClick={() => navigate(`/sales/quotations/create?leadId=${lead.id}`)}
-                          className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-semibold text-xs transition-all flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-emerald-700/30 text-amber-700 border border-amber-500/40 font-semibold text-xs transition-all flex items-center gap-1"
                           title="Open Manual Quotation Studio for this Lead"
                         >
                           <FileText className="w-3.5 h-3.5" /> Make Quote
@@ -223,7 +223,7 @@ export const LeadsPage: React.FC = () => {
                               setActiveLead(lead);
                               setConvertModalOpen(true);
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold text-xs transition-all flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 border border-emerald-500/40 font-semibold text-xs transition-all flex items-center gap-1"
                           >
                             Convert <ArrowRight className="w-3 h-3" />
                           </button>
@@ -258,16 +258,16 @@ export const LeadsPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-slate-900 border border-slate-700 w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden"
+              className="bg-slate-900 border border-slate-700 w-full max-w-xl rounded-xl shadow-sm overflow-hidden"
             >
               <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-blue-400" />
+                <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                  <Plus className="w-4 h-4 text-blue-600" />
                   Capture New Lead
                 </h3>
                 <button
                   onClick={() => setCreateModalOpen(false)}
-                  className="text-slate-400 hover:text-white p-1"
+                  className="text-slate-400 hover:text-slate-50 p-1"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -283,7 +283,7 @@ export const LeadsPage: React.FC = () => {
                       placeholder="e.g. Godrej Process Ltd"
                       value={newLeadForm.companyName}
                       onChange={e => setNewLeadForm({ ...newLeadForm, companyName: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-blue-500"
                     />
                   </div>
                   <div>
@@ -294,7 +294,7 @@ export const LeadsPage: React.FC = () => {
                       placeholder="e.g. Vikram Sharma"
                       value={newLeadForm.contactPerson}
                       onChange={e => setNewLeadForm({ ...newLeadForm, contactPerson: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-blue-500"
                     />
                   </div>
                 </div>
@@ -308,7 +308,7 @@ export const LeadsPage: React.FC = () => {
                       placeholder="+91 98..."
                       value={newLeadForm.phone}
                       onChange={e => setNewLeadForm({ ...newLeadForm, phone: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-blue-500"
                     />
                   </div>
                   <div>
@@ -319,7 +319,7 @@ export const LeadsPage: React.FC = () => {
                       placeholder="vikram@godrej.com"
                       value={newLeadForm.email}
                       onChange={e => setNewLeadForm({ ...newLeadForm, email: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-blue-500"
                     />
                   </div>
                 </div>
@@ -330,7 +330,7 @@ export const LeadsPage: React.FC = () => {
                     <select
                       value={newLeadForm.leadSource}
                       onChange={e => setNewLeadForm({ ...newLeadForm, leadSource: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-blue-500"
                     >
                       <option value="Trade Show">Trade Show / Expo</option>
                       <option value="Website Inbound">Website Inbound</option>
@@ -345,7 +345,7 @@ export const LeadsPage: React.FC = () => {
                       type="number"
                       value={newLeadForm.expectedValue}
                       onChange={e => setNewLeadForm({ ...newLeadForm, expectedValue: Number(e.target.value) })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-blue-500"
                     />
                   </div>
                 </div>
@@ -357,7 +357,7 @@ export const LeadsPage: React.FC = () => {
                     placeholder="Plant Location, City, State"
                     value={newLeadForm.address}
                     onChange={e => setNewLeadForm({ ...newLeadForm, address: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -368,7 +368,7 @@ export const LeadsPage: React.FC = () => {
                     placeholder="Describe machinery, pump specifications, electric motor requirements..."
                     value={newLeadForm.requirementSummary}
                     onChange={e => setNewLeadForm({ ...newLeadForm, requirementSummary: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -382,7 +382,7 @@ export const LeadsPage: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30"
+                    className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm"
                   >
                     Save Lead
                   </button>
@@ -401,14 +401,14 @@ export const LeadsPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-slate-900 border border-emerald-500/50 w-full max-w-lg rounded-2xl shadow-2xl p-6 space-y-4"
+              className="bg-slate-900 border border-emerald-500/50 w-full max-w-lg rounded-xl shadow-sm p-6 space-y-4"
             >
-              <div className="flex items-center gap-3 text-emerald-400">
+              <div className="flex items-center gap-3 text-emerald-600">
                 <div className="p-2 rounded-lg bg-emerald-500/20">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white">Convert Lead to Formal Enquiry</h3>
+                  <h3 className="text-base font-bold text-slate-50">Convert Lead to Formal Enquiry</h3>
                   <p className="text-xs text-slate-400">Automatic customer profile syncing & RFQ generation.</p>
                 </div>
               </div>
@@ -416,15 +416,15 @@ export const LeadsPage: React.FC = () => {
               <div className="bg-slate-850 border border-slate-800 rounded-xl p-4 space-y-2 text-xs">
                 <div className="flex justify-between">
                   <span className="text-slate-400">Source Lead:</span>
-                  <span className="font-mono text-white font-bold">{activeLead.leadCode}</span>
+                  <span className="font-mono text-slate-50 font-bold">{activeLead.leadCode}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Company Name:</span>
-                  <span className="text-white font-semibold">{activeLead.companyName}</span>
+                  <span className="text-slate-50 font-semibold">{activeLead.companyName}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Contact:</span>
-                  <span className="text-white">{activeLead.contactPerson} ({activeLead.phone})</span>
+                  <span className="text-slate-50">{activeLead.contactPerson} ({activeLead.phone})</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Requirement:</span>
@@ -447,7 +447,7 @@ export const LeadsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleConvertToEnquiry}
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 flex items-center gap-2"
+                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm flex items-center gap-2"
                 >
                   Confirm & Create Enquiry <ArrowRight className="w-4 h-4" />
                 </button>

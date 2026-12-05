@@ -46,7 +46,7 @@ export const ServicePage: React.FC = () => {
   const engOpts = (meta.data?.engineers ?? []).map((u: any) => ({ value: u.id, label: u.name }));
   const ticketCols = [
     { header: 'Ticket', render: (r: any) => <span className="font-mono">{r.ticketCode}</span> },
-    { header: 'Customer', render: (r: any) => <>{r.customerName}{r.amcCode && <span className="ml-1 text-[10px] text-emerald-400">AMC</span>}</> },
+    { header: 'Customer', render: (r: any) => <>{r.customerName}{r.amcCode && <span className="ml-1 text-[10px] text-emerald-600">AMC</span>}</> },
     { header: 'Issue', render: (r: any) => <div><div className="text-slate-200">{nice(r.issueType)}</div><div className="text-[11px] text-slate-500 truncate max-w-[260px]">{r.description}</div></div> },
     { header: 'Priority', render: (r: any) => <Badge value={r.priority} tone={prTone(r.priority)} /> },
     { header: 'Engineer', render: (r: any) => r.assignedToName ?? <span className="text-slate-500">Unassigned</span> },

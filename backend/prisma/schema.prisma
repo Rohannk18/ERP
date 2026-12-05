@@ -35,6 +35,8 @@ model SystemSettings {
   autoIndentOnShortage     Boolean @default(true)
   autoAllocateOnGRN        Boolean @default(true)
   allowPartialDispatch     Boolean @default(true)
+  /// Module keys switched off by the admin (see src/modules/moduleGate.ts)
+  disabledModules          String  @default("[]")
 }
 
 /// Gap-free, per-prefix, per-year document numbering (SO-2026-0401 ...)

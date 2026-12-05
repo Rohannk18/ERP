@@ -248,17 +248,17 @@ export const SalesOrderDetailHub: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/sales/orders')}
-            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-50 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-white font-mono">{order.orderCode}</h1>
+              <h1 className="text-2xl font-bold text-slate-50 font-mono">{order.orderCode}</h1>
               <StatusBadge status={order.status} size="lg" />
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Customer: <strong className="text-slate-200">{order.customerName}</strong> • Value: <strong className="text-emerald-400 font-mono">₹{order.grandTotal.toLocaleString()}</strong>
+              Customer: <strong className="text-slate-200">{order.customerName}</strong> • Value: <strong className="text-emerald-600 font-mono">₹{order.grandTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong>
             </p>
           </div>
         </div>
@@ -275,14 +275,14 @@ export const SalesOrderDetailHub: React.FC = () => {
 
           <button
             onClick={handleRunStockCheck}
-            className="px-3.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/40 text-xs font-semibold flex items-center gap-1.5 transition-all"
+            className="px-3.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-700 border border-purple-500/40 text-xs font-semibold flex items-center gap-1.5 transition-all"
           >
             <Play className="w-3.5 h-3.5" /> Re-Check Stock
           </button>
 
           <button
             onClick={handleAutoAllocate}
-            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 flex items-center gap-1.5 transition-all"
+            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all"
           >
             <Sparkles className="w-3.5 h-3.5" /> Auto-Allocate Stock
           </button>
@@ -297,7 +297,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                 });
                 setDispatchModalOpen(true);
               }}
-              className="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow-lg shadow-cyan-600/20 flex items-center gap-1.5 transition-all"
+              className="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all"
             >
               <Truck className="w-3.5 h-3.5" /> Create Dispatch Note
             </button>
@@ -320,7 +320,7 @@ export const SalesOrderDetailHub: React.FC = () => {
             onClick={() => setActiveTab(tab.id as any)}
             className={`px-3.5 py-2.5 rounded-t-xl text-xs font-semibold whitespace-nowrap transition-all border-b-2 ${
               activeTab === tab.id
-                ? 'bg-slate-900 text-emerald-400 border-emerald-500'
+                ? 'bg-slate-900 text-emerald-600 border-emerald-500'
                 : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-850'
             }`}
           >
@@ -334,9 +334,9 @@ export const SalesOrderDetailHub: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             {/* Live Order Intelligence Card */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-3 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-400" />
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm">
+              <h3 className="text-sm font-bold text-slate-50 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-emerald-600" />
                 Live Order Engine Intelligence
               </h3>
 
@@ -349,7 +349,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                 <div className="space-y-1">
                   <div className="flex justify-between text-xs text-slate-400">
                     <span>Stock Allocation Progress:</span>
-                    <span className="font-mono text-emerald-400 font-bold">{order.allocationProgress}%</span>
+                    <span className="font-mono text-emerald-600 font-bold">{order.allocationProgress}%</span>
                   </div>
                   <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-slate-700">
                     <div className="bg-emerald-500 h-full transition-all duration-500" style={{ width: `${order.allocationProgress}%` }} />
@@ -359,17 +359,17 @@ export const SalesOrderDetailHub: React.FC = () => {
                 <div className="space-y-1">
                   <div className="flex justify-between text-xs text-slate-400">
                     <span>Dispatch & Shipping Progress:</span>
-                    <span className="font-mono text-cyan-400 font-bold">{order.dispatchProgress}%</span>
+                    <span className="font-mono text-cyan-600 font-bold">{order.dispatchProgress}%</span>
                   </div>
                   <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-slate-700">
                     <div className="bg-cyan-500 h-full transition-all duration-500" style={{ width: `${order.dispatchProgress}%` }} />
                   </div>
                 </div>
 
-                <div className="mt-3 p-3 rounded-lg bg-slate-900 border border-emerald-900/40 text-xs text-slate-300 flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <div className="mt-3 p-3 rounded-lg bg-slate-900 border border-emerald-200 text-xs text-slate-300 flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                   <div>
-                    <strong className="text-white">Next Recommended Action: </strong>
+                    <strong className="text-slate-50">Next Recommended Action: </strong>
                     {order.status === 'PROCUREMENT_PENDING' && 'Waiting for goods receipt against Purchase Order PO-2026-0001. Once received, system will auto-allocate incoming units.'}
                     {order.status === 'FULLY_ALLOCATED' && 'Stock is 100% allocated in warehouse. Click "Create Dispatch Note" to generate packing slips.'}
                     {order.status === 'DISPATCHED' && 'Consignment shipped. Complete post-dispatch tasks in the Order Execution tab.'}
@@ -382,22 +382,22 @@ export const SalesOrderDetailHub: React.FC = () => {
             </div>
 
             {/* Quick Line Items Summary */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-                <Box className="w-4 h-4 text-purple-400" />
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm">
+              <h3 className="text-sm font-bold text-slate-50 uppercase tracking-wider mb-4 flex items-center gap-2">
+                <Box className="w-4 h-4 text-purple-600" />
                 Ordered Products Breakdown
               </h3>
               <div className="space-y-3">
                 {order.items.map(it => (
                   <div key={it.id} className="p-3.5 rounded-xl bg-slate-850 border border-slate-800 flex items-center justify-between">
                     <div>
-                      <div className="font-semibold text-sm text-white">{it.productName}</div>
+                      <div className="font-semibold text-sm text-slate-50">{it.productName}</div>
                       <div className="text-xs text-slate-400 font-mono">
-                        Ordered: <strong>{it.orderedQty}</strong> • Allocated: <strong className="text-emerald-400">{it.allocatedQty}</strong> • Shortage: <strong className="text-rose-400">{it.shortageQty}</strong>
+                        Ordered: <strong>{it.orderedQty}</strong> • Allocated: <strong className="text-emerald-600">{it.allocatedQty}</strong> • Shortage: <strong className="text-rose-600">{it.shortageQty}</strong>
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-bold text-emerald-400 font-mono">₹{it.lineTotal.toLocaleString()}</div>
+                      <div className="font-bold text-emerald-600 font-mono">₹{it.lineTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div>
                       <StatusBadge status={it.itemStatus} size="sm" />
                     </div>
                   </div>
@@ -408,16 +408,16 @@ export const SalesOrderDetailHub: React.FC = () => {
 
           {/* Right Column: Customer & Shipping */}
           <div className="space-y-6">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                <ShoppingBag className="w-4 h-4 text-emerald-400" />
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm space-y-4">
+              <h3 className="text-sm font-bold text-slate-50 uppercase tracking-wider flex items-center gap-2">
+                <ShoppingBag className="w-4 h-4 text-emerald-600" />
                 Customer & Commercial Terms
               </h3>
 
               <div className="text-xs space-y-3">
                 <div>
                   <span className="text-slate-500 block">Company Name</span>
-                  <span className="font-bold text-white text-sm">{customer?.companyName || order.customerName}</span>
+                  <span className="font-bold text-slate-50 text-sm">{customer?.companyName || order.customerName}</span>
                 </div>
                 <div>
                   <span className="text-slate-500 block">GSTIN / Tax ID</span>
@@ -433,7 +433,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-slate-500 block">Promised Delivery Date</span>
-                  <span className="font-mono text-emerald-400 font-semibold">{order.expectedDeliveryDate}</span>
+                  <span className="font-mono text-emerald-600 font-semibold">{order.expectedDeliveryDate}</span>
                 </div>
               </div>
             </div>
@@ -443,9 +443,9 @@ export const SalesOrderDetailHub: React.FC = () => {
 
       {/* Tab 2: Line Items Grid */}
       {activeTab === 'items' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden p-6 space-y-4">
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <Box className="w-5 h-5 text-purple-400" />
+        <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden p-6 space-y-4">
+          <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+            <Box className="w-5 h-5 text-purple-600" />
             Detailed Order Line Items & Fulfilment Status
           </h3>
 
@@ -468,15 +468,15 @@ export const SalesOrderDetailHub: React.FC = () => {
                 {order.items.map(item => (
                   <tr key={item.id} className="hover:bg-slate-800/50 transition-colors">
                     <td className="py-3 px-3">
-                      <div className="font-semibold text-white">{item.productName}</div>
+                      <div className="font-semibold text-slate-50">{item.productName}</div>
                       <div className="text-slate-500 font-mono text-[11px]">{item.sku}</div>
                     </td>
-                    <td className="py-3 px-3 font-mono font-bold text-white">{item.orderedQty}</td>
-                    <td className="py-3 px-3 font-mono font-bold text-emerald-400">{item.allocatedQty || 0}</td>
-                    <td className="py-3 px-3 font-mono font-bold text-rose-400">{item.shortageQty || 0}</td>
-                    <td className="py-3 px-3 font-mono text-cyan-400">{item.dispatchedQty || 0}</td>
-                    <td className="py-3 px-3 font-mono">₹{item.unitPrice.toLocaleString()}</td>
-                    <td className="py-3 px-3 font-mono font-bold text-emerald-400">₹{item.lineTotal.toLocaleString()}</td>
+                    <td className="py-3 px-3 font-mono font-bold text-slate-50">{item.orderedQty}</td>
+                    <td className="py-3 px-3 font-mono font-bold text-emerald-600">{item.allocatedQty || 0}</td>
+                    <td className="py-3 px-3 font-mono font-bold text-rose-600">{item.shortageQty || 0}</td>
+                    <td className="py-3 px-3 font-mono text-cyan-600">{item.dispatchedQty || 0}</td>
+                    <td className="py-3 px-3 font-mono">₹{item.unitPrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+                    <td className="py-3 px-3 font-mono font-bold text-emerald-600">₹{item.lineTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
                     <td className="py-3 px-3">
                       <StatusBadge status={item.itemStatus} size="sm" />
                     </td>
@@ -487,7 +487,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                           setManualAllocQuantities({});
                           setManualAllocOpen(true);
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-semibold text-xs transition-colors"
+                        className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 font-semibold text-xs transition-colors"
                       >
                         Allocate
                       </button>
@@ -503,11 +503,11 @@ export const SalesOrderDetailHub: React.FC = () => {
       {/* Tab 3: Stock Allocation Engine */}
       {activeTab === 'stock' && (
         <div className="space-y-6">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm">
             <div className="flex items-center justify-between flex-wrap gap-4 mb-4">
               <div>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Package className="w-5 h-5 text-emerald-400" />
+                <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                  <Package className="w-5 h-5 text-emerald-600" />
                   Multi-Warehouse Stock Allocations
                 </h3>
                 <p className="text-xs text-slate-400">Committed inventory assigned to this sales order across warehouses.</p>
@@ -522,7 +522,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                 </button>
                 <button
                   onClick={handleReleaseAllocation}
-                  className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 text-xs font-semibold"
+                  className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-700 text-xs font-semibold"
                 >
                   Release All Allocations
                 </button>
@@ -538,13 +538,13 @@ export const SalesOrderDetailHub: React.FC = () => {
                 allocations.map(al => (
                   <div key={al.id} className="p-4 rounded-xl bg-slate-850 border border-slate-800 flex items-center justify-between">
                     <div>
-                      <div className="font-semibold text-white text-sm">{al.warehouseName}</div>
+                      <div className="font-semibold text-slate-50 text-sm">{al.warehouseName}</div>
                       <div className="text-xs text-slate-400 mt-0.5">
                         Allocated at: {new Date(al.allocatedAt).toLocaleString('en-IN')}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-bold text-emerald-400 font-mono">+{al.allocatedQty} units</div>
+                      <div className="text-sm font-bold text-emerald-600 font-mono">+{al.allocatedQty} units</div>
                       <StatusBadge status={al.status} size="sm" />
                     </div>
                   </div>
@@ -558,9 +558,9 @@ export const SalesOrderDetailHub: React.FC = () => {
       {/* Tab 4: Procurement & Indents */}
       {activeTab === 'procurement' && (
         <div className="space-y-6">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-            <h3 className="text-base font-bold text-white flex items-center gap-2 mb-4">
-              <Layers className="w-5 h-5 text-amber-400" />
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm">
+            <h3 className="text-base font-bold text-slate-50 flex items-center gap-2 mb-4">
+              <Layers className="w-5 h-5 text-amber-600" />
               Purchase Indents & Purchase Orders for Shortages
             </h3>
 
@@ -571,15 +571,15 @@ export const SalesOrderDetailHub: React.FC = () => {
                 </div>
               ) : (
                 indents.map(ind => (
-                  <div key={ind.id} className="p-4 rounded-xl bg-slate-850 border border-amber-900/40 space-y-3">
+                  <div key={ind.id} className="p-4 rounded-xl bg-slate-850 border border-amber-200 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-amber-400 font-mono text-sm">{ind.indentCode}</span>
+                        <span className="font-bold text-amber-600 font-mono text-sm">{ind.indentCode}</span>
                         <StatusBadge status={ind.status} size="sm" />
                       </div>
                       <button
                         onClick={() => navigate('/procurement')}
-                        className="text-xs text-amber-400 hover:text-amber-300 font-semibold"
+                        className="text-xs text-amber-600 hover:text-amber-700 font-semibold"
                       >
                         Open Procurement Hub →
                       </button>
@@ -589,11 +589,11 @@ export const SalesOrderDetailHub: React.FC = () => {
                       {ind.items.map(item => (
                         <div key={item.id} className="p-2.5 rounded-lg bg-slate-900 flex items-center justify-between text-xs">
                           <div>
-                            <span className="font-semibold text-white">{item.productName}</span>
+                            <span className="font-semibold text-slate-50">{item.productName}</span>
                             <span className="text-slate-500 text-[11px] block">Target Warehouse: {item.targetWarehouseName}</span>
                           </div>
                           <div className="text-right">
-                            <span className="text-rose-400 font-bold font-mono">Shortage: {item.shortageQty} units</span>
+                            <span className="text-rose-600 font-bold font-mono">Shortage: {item.shortageQty} units</span>
                             <div className="text-slate-400 text-[10px]">Req: {item.requiredDate}</div>
                           </div>
                         </div>
@@ -610,11 +610,11 @@ export const SalesOrderDetailHub: React.FC = () => {
       {/* Tab 5: Dispatch & Shipping */}
       {activeTab === 'dispatch' && (
         <div className="space-y-6">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Truck className="w-5 h-5 text-cyan-400" />
+                <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                  <Truck className="w-5 h-5 text-cyan-600" />
                   Dispatches & Delivery Challans
                 </h3>
                 <p className="text-xs text-slate-400">Track shipments, carriers, and partial delivery notes.</p>
@@ -630,7 +630,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                     });
                     setDispatchModalOpen(true);
                   }}
-                  className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-lg shadow-cyan-600/20 flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5"
                 >
                   <Plus className="w-4 h-4" /> Create Dispatch Note
                 </button>
@@ -644,10 +644,10 @@ export const SalesOrderDetailHub: React.FC = () => {
                 </div>
               ) : (
                 dispatches.map(dsp => (
-                  <div key={dsp.id} className="p-4 rounded-xl bg-slate-850 border border-cyan-900/40 space-y-2">
+                  <div key={dsp.id} className="p-4 rounded-xl bg-slate-850 border border-cyan-200 space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-cyan-300 font-mono text-sm">{dsp.dispatchCode}</span>
+                        <span className="font-bold text-cyan-700 font-mono text-sm">{dsp.dispatchCode}</span>
                         <StatusBadge status={dsp.status} size="sm" />
                       </div>
                       <span className="text-xs text-slate-400 font-mono">{new Date(dsp.dispatchDate).toLocaleString('en-IN')}</span>
@@ -660,7 +660,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                       </div>
                       <div>
                         <span className="text-slate-500 block">Tracking / LR #</span>
-                        <span className="font-mono text-cyan-400">{dsp.trackingNumber}</span>
+                        <span className="font-mono text-cyan-600">{dsp.trackingNumber}</span>
                       </div>
                       <div>
                         <span className="text-slate-500 block">Vehicle</span>
@@ -690,7 +690,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                           <CheckCircle2 className="w-3.5 h-3.5" /> Mark as Delivered to Customer
                         </button>
                       ) : (
-                        <span className="text-xs text-teal-400 font-semibold flex items-center gap-1 font-mono">
+                        <span className="text-xs text-teal-600 font-semibold flex items-center gap-1 font-mono">
                           <CheckCircle2 className="w-3.5 h-3.5" /> Delivered at Destination
                         </span>
                       )}
@@ -705,10 +705,10 @@ export const SalesOrderDetailHub: React.FC = () => {
 
       {/* Tab 6: Order Execution */}
       {activeTab === 'execution' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm space-y-6">
           <div>
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-teal-400" />
+            <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-teal-600" />
               Post-Dispatch Order Execution Console
             </h3>
             <p className="text-xs text-slate-400 mt-1">
@@ -718,7 +718,7 @@ export const SalesOrderDetailHub: React.FC = () => {
 
           <div className="p-5 rounded-xl bg-slate-850 border border-slate-800 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-white">Execution Code: <strong className="font-mono text-teal-400">{execution?.executionCode || 'EX-2026-0001'}</strong></span>
+              <span className="text-sm font-semibold text-slate-50">Execution Code: <strong className="font-mono text-teal-600">{execution?.executionCode || 'EX-2026-0001'}</strong></span>
               <StatusBadge status={execution?.status || 'NOT_STARTED'} />
             </div>
 
@@ -729,7 +729,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                   type="checkbox"
                   checked={execution?.siteDeliveryConfirmed || false}
                   onChange={e => handleUpdateExecutionTask('siteDeliveryConfirmed', e.target.checked)}
-                  className="w-4 h-4 rounded text-teal-500 focus:ring-teal-400"
+                  className="w-4 h-4 rounded text-teal-500 focus:ring-teal-500"
                 />
                 <span className="text-xs text-slate-200 font-medium">1. Physical Goods Delivered & Inspected at Customer Site</span>
               </label>
@@ -739,7 +739,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                   type="checkbox"
                   checked={execution?.installationCompleted || false}
                   onChange={e => handleUpdateExecutionTask('installationCompleted', e.target.checked)}
-                  className="w-4 h-4 rounded text-teal-500 focus:ring-teal-400"
+                  className="w-4 h-4 rounded text-teal-500 focus:ring-teal-500"
                 />
                 <span className="text-xs text-slate-200 font-medium">2. Technical Installation & Electrical Hookup Completed</span>
               </label>
@@ -749,7 +749,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                   type="checkbox"
                   checked={execution?.testingVerified || false}
                   onChange={e => handleUpdateExecutionTask('testingVerified', e.target.checked)}
-                  className="w-4 h-4 rounded text-teal-500 focus:ring-teal-400"
+                  className="w-4 h-4 rounded text-teal-500 focus:ring-teal-500"
                 />
                 <span className="text-xs text-slate-200 font-medium">3. Operational Load Testing & Safety Verification Passed</span>
               </label>
@@ -762,11 +762,11 @@ export const SalesOrderDetailHub: React.FC = () => {
       {activeTab === 'invoices' && (
         <div className="space-y-6">
           {/* Section 1: Invoices */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <DollarSign className="w-5 h-5 text-green-400" />
+                <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                  <DollarSign className="w-5 h-5 text-green-600" />
                   Tax Invoices & Billing
                 </h3>
                 <p className="text-xs text-slate-400">Official GST Sales Invoices generated for this order.</p>
@@ -787,15 +787,15 @@ export const SalesOrderDetailHub: React.FC = () => {
                 </div>
               ) : (
                 invoices.map(inv => (
-                  <div key={inv.id} className="p-4 rounded-xl bg-slate-850 border border-green-900/50 space-y-3">
+                  <div key={inv.id} className="p-4 rounded-xl bg-slate-850 border border-green-200 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-green-400 font-mono text-sm">{inv.invoiceCode}</span>
+                        <span className="font-bold text-green-600 font-mono text-sm">{inv.invoiceCode}</span>
                         <StatusBadge status={inv.status} size="sm" />
                       </div>
                       <div className="text-right">
-                        <div className="text-sm font-bold text-emerald-400 font-mono">₹{inv.grandTotal.toLocaleString()}</div>
-                        <div className="text-[11px] text-slate-400">Balance: <strong className="text-rose-400 font-mono">₹{inv.balanceAmount.toLocaleString()}</strong></div>
+                        <div className="text-sm font-bold text-emerald-600 font-mono">₹{inv.grandTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div>
+                        <div className="text-[11px] text-slate-400">Balance: <strong className="text-rose-600 font-mono">₹{inv.balanceAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong></div>
                       </div>
                     </div>
 
@@ -818,19 +818,19 @@ export const SalesOrderDetailHub: React.FC = () => {
           </div>
 
           {/* Section 2: Payments Collected (Advance & Invoiced) */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <CreditCard className="w-5 h-5 text-emerald-400" />
+                <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                  <CreditCard className="w-5 h-5 text-emerald-600" />
                   Payments Received & Credited to Accounts ({payments.length})
                 </h3>
                 <p className="text-xs text-slate-400">All advance booking payments and invoice receipts for this order.</p>
               </div>
               <div className="text-right">
                 <span className="text-xs text-slate-400">Total Collected:</span>
-                <span className="font-mono font-bold text-emerald-400 text-sm ml-2">
-                  ₹{payments.reduce((sum, p) => sum + p.amountPaid, 0).toLocaleString()}
+                <span className="font-mono font-bold text-emerald-600 text-sm ml-2">
+                  ₹{payments.reduce((sum, p) => sum + p.amountPaid, 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                 </span>
               </div>
             </div>
@@ -855,13 +855,13 @@ export const SalesOrderDetailHub: React.FC = () => {
                   <tbody className="divide-y divide-slate-800 text-slate-300">
                     {payments.map(pay => (
                       <tr key={pay.id} className="hover:bg-slate-800/50">
-                        <td className="py-2.5 px-3 font-bold text-emerald-400">{pay.paymentCode}</td>
+                        <td className="py-2.5 px-3 font-bold text-emerald-600">{pay.paymentCode}</td>
                         <td className="py-2.5 px-3 text-slate-400">{pay.paymentDate}</td>
-                        <td className="py-2.5 px-3 font-sans font-semibold text-white">{pay.paymentMode}</td>
-                        <td className="py-2.5 px-3 text-blue-400">{pay.transactionReference}</td>
+                        <td className="py-2.5 px-3 font-sans font-semibold text-slate-50">{pay.paymentMode}</td>
+                        <td className="py-2.5 px-3 text-blue-600">{pay.transactionReference}</td>
                         <td className="py-2.5 px-3 font-sans text-slate-400">{pay.bankAccount || 'HDFC Bank'}</td>
-                        <td className="py-2.5 px-3 text-right font-bold text-emerald-400 text-sm">
-                          ₹{pay.amountPaid.toLocaleString()}
+                        <td className="py-2.5 px-3 text-right font-bold text-emerald-600 text-sm">
+                          ₹{pay.amountPaid.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                         </td>
                       </tr>
                     ))}
@@ -875,9 +875,9 @@ export const SalesOrderDetailHub: React.FC = () => {
 
       {/* Tab 8: Approvals */}
       {activeTab === 'approvals' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-amber-400" />
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm space-y-4">
+          <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-amber-600" />
             Dynamic Approval History & Hierarchy
           </h3>
 
@@ -890,7 +890,7 @@ export const SalesOrderDetailHub: React.FC = () => {
               approvals.map(req => (
                 <div key={req.id} className="p-4 rounded-xl bg-slate-850 border border-slate-800 flex items-center justify-between">
                   <div>
-                    <div className="font-semibold text-white text-xs">{req.documentType} ({req.documentCode})</div>
+                    <div className="font-semibold text-slate-50 text-xs">{req.documentType} ({req.documentCode})</div>
                     <div className="text-xs text-slate-400">Required Role: {req.assignedRole}</div>
                   </div>
                   <StatusBadge status={req.status} size="sm" />
@@ -908,9 +908,9 @@ export const SalesOrderDetailHub: React.FC = () => {
 
       {/* Tab 10: Activity Logs */}
       {activeTab === 'activity' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-          <h3 className="text-base font-bold text-white flex items-center gap-2 mb-4">
-            <Clock className="w-5 h-5 text-blue-400" />
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm">
+          <h3 className="text-base font-bold text-slate-50 flex items-center gap-2 mb-4">
+            <Clock className="w-5 h-5 text-blue-600" />
             Chronological Audit Ledger
           </h3>
           <AuditTimeline logs={activity} />
@@ -925,16 +925,16 @@ export const SalesOrderDetailHub: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-slate-900 border border-emerald-500/50 w-full max-w-lg rounded-2xl shadow-2xl p-6 space-y-4"
+              className="bg-slate-900 border border-emerald-500/50 w-full max-w-lg rounded-xl shadow-sm p-6 space-y-4"
             >
-              <h3 className="text-base font-bold text-white">Manual Warehouse Stock Allocation</h3>
+              <h3 className="text-base font-bold text-slate-50">Manual Warehouse Stock Allocation</h3>
               <p className="text-xs text-slate-400">{selectedItemForAlloc.productName} (Required: {selectedItemForAlloc.orderedQty} units)</p>
 
               <div className="space-y-3">
                 {warehousesList.map(wh => (
                   <div key={wh.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-850 border border-slate-800">
                     <div>
-                      <span className="font-semibold text-xs text-white">{wh.name}</span>
+                      <span className="font-semibold text-xs text-slate-50">{wh.name}</span>
                       <span className="text-[11px] text-slate-400 block">{wh.location}</span>
                     </div>
                     <input
@@ -943,7 +943,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                       placeholder="Qty"
                       value={manualAllocQuantities[wh.id] || ''}
                       onChange={e => setManualAllocQuantities({ ...manualAllocQuantities, [wh.id]: Number(e.target.value) })}
-                      className="w-20 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white font-mono text-center"
+                      className="w-20 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-50 font-mono text-center"
                     />
                   </div>
                 ))}
@@ -978,10 +978,10 @@ export const SalesOrderDetailHub: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-slate-900 border border-cyan-500/50 w-full max-w-xl rounded-2xl shadow-2xl p-6 space-y-4"
+              className="bg-slate-900 border border-cyan-500/50 w-full max-w-xl rounded-xl shadow-sm p-6 space-y-4"
             >
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Truck className="w-5 h-5 text-cyan-400" />
+              <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                <Truck className="w-5 h-5 text-cyan-600" />
                 Generate Dispatch Note & Shipping Challan
               </h3>
 
@@ -994,7 +994,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                       required
                       value={dispatchForm.transporterName}
                       onChange={e => setDispatchForm({ ...dispatchForm, transporterName: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-white"
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-50"
                     />
                   </div>
                   <div>
@@ -1004,7 +1004,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                       required
                       value={dispatchForm.trackingNumber}
                       onChange={e => setDispatchForm({ ...dispatchForm, trackingNumber: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-white"
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-50"
                     />
                   </div>
                 </div>
@@ -1017,7 +1017,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                       required
                       value={dispatchForm.vehicleNumber}
                       onChange={e => setDispatchForm({ ...dispatchForm, vehicleNumber: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-white"
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-50"
                     />
                   </div>
                   <div>
@@ -1025,7 +1025,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                     <select
                       value={dispatchForm.warehouseId}
                       onChange={e => setDispatchForm({ ...dispatchForm, warehouseId: e.target.value, items: dispatchItemsFor(e.target.value) })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-white"
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-50"
                     >
                       {warehousesList.map(wh => (
                         <option key={wh.id} value={wh.id}>{wh.name}</option>
@@ -1039,7 +1039,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                   {dispatchForm.items.map((it, i) => (
                     <div key={i} className="flex justify-between items-center text-xs text-slate-300">
                       <span>{it.productName}</span>
-                      <span className="font-bold text-cyan-400 font-mono">{it.dispatchedQty} units</span>
+                      <span className="font-bold text-cyan-600 font-mono">{it.dispatchedQty} units</span>
                     </div>
                   ))}
                 </div>
@@ -1073,10 +1073,10 @@ export const SalesOrderDetailHub: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-slate-900 border border-green-500/50 w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-4"
+              className="bg-slate-900 border border-green-500/50 w-full max-w-md rounded-xl shadow-sm p-6 space-y-4"
             >
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <DollarSign className="w-5 h-5 text-green-400" />
+              <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                <DollarSign className="w-5 h-5 text-green-600" />
                 Record Customer Payment Receipt
               </h3>
 
@@ -1088,7 +1088,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                     required
                     value={paymentForm.amountPaid}
                     onChange={e => setPaymentForm({ ...paymentForm, amountPaid: Number(e.target.value) })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-emerald-400 font-bold font-mono"
+                    className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-emerald-600 font-bold font-mono"
                   />
                 </div>
 
@@ -1098,7 +1098,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                     <select
                       value={paymentForm.paymentMode}
                       onChange={e => setPaymentForm({ ...paymentForm, paymentMode: e.target.value as any })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-white"
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-50"
                     >
                       <option value="NEFT">NEFT / RTGS</option>
                       <option value="UPI">UPI / Digital</option>
@@ -1114,7 +1114,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                       required
                       value={paymentForm.transactionReference}
                       onChange={e => setPaymentForm({ ...paymentForm, transactionReference: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-white font-mono"
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-50 font-mono"
                     />
                   </div>
                 </div>

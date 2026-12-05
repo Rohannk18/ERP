@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { prisma, tx } from '../lib/prisma';
 import { ah, parseBody } from '../lib/http';
 import { actor, hashPassword, publicUser, requirePermission } from '../auth/auth';
-import { ROLES, ROLE_PERMISSIONS } from '../auth/permissions';
-import { notFound } from '../lib/errors';
+import { ROLES, ROLE_PERMISSIONS, can } from '../auth/permissions';
+import { badRequest, conflict, notFound } from '../lib/errors';
 import { logActivity } from '../lib/audit';
 import { round2 } from '../lib/util';
 import { actionApproval } from '../services/approvals';
@@ -15,8 +15,9 @@ export const systemRouter = Router();
 
 // ─────────────────────────────── Users ───────────────────────────────
 
-systemRouter.get('/users', ah(async (_req, res) => {
-  const users = await prisma.user.findMany({ where: { isActive: true }, orderBy: { createdAt: 'asc' } });
+systemRouter.get('/users', ah(async (req, res) => {
+  const all = req.query.all === '1' && can(req.user!.role, 'users:manage');
+  const users = await prisma.user.findMany({ where: all ? {} : { isActive: true }, orderBy: { createdAt: 'asc' } });
   res.json(users.map(publicUser));
 }));
 
@@ -30,17 +31,23 @@ const userSchema = z.object({
 
 systemRouter.post('/users', requirePermission('users:manage'), ah(async (req, res) => {
   const { password, ...data } = parseBody(userSchema, req);
+  if (await prisma.user.findUnique({ where: { email: data.email } })) throw conflict(`A user with ${data.email} already exists`);
   const user = await prisma.user.create({ data: { ...data, passwordHash: await hashPassword(password) } });
+  await logActivity(prisma as any, { entityType: 'USER', entityId: user.id, userId: actor(req), action: 'USER_CREATED', newValues: { email: user.email, role: user.role }, notes: `User ${user.email} created as ${user.role}` });
   res.status(201).json(publicUser(user));
 }));
 
 systemRouter.put('/users/:id', requirePermission('users:manage'), ah(async (req, res) => {
   const body = parseBody(userSchema.partial().extend({ isActive: z.boolean().optional() }), req);
   const { password, ...data } = body;
+  if (req.params.id === actor(req) && (body.isActive === false || (body.role && body.role !== req.user!.role))) {
+    throw badRequest('You cannot deactivate yourself or change your own role');
+  }
   const user = await prisma.user.update({
     where: { id: req.params.id },
     data: { ...data, ...(password ? { passwordHash: await hashPassword(password) } : {}) },
   });
+  await logActivity(prisma as any, { entityType: 'USER', entityId: user.id, userId: actor(req), action: 'USER_UPDATED', newValues: { ...data, passwordReset: !!password }, notes: `User ${user.email} updated${password ? ' (password reset)' : ''}${data.isActive === false ? ' (deactivated)' : ''}` });
   res.json(publicUser(user));
 }));
 

@@ -162,3 +162,21 @@ describe('forecasting', () => {
     expect(r.body.forecast).toHaveLength(3);
   });
 });
+
+describe('module switches', () => {
+  it('lets an admin switch modules off, which blocks their APIs, and back on', async () => {
+    const list = (await admin.get('/api/settings/modules')).body;
+    expect(list.every((m: any) => m.enabled)).toBe(true);
+    const keep = list.map((m: any) => m.key).filter((k: string) => k !== 'hr' && k !== 'production');
+    expect((await sales.put('/api/settings/modules', { enabled: keep })).status).toBe(403);
+    const r = await admin.put('/api/settings/modules', { enabled: keep });
+    expect(r.body.find((m: any) => m.key === 'hr').enabled).toBe(false);
+    const blocked = await admin.get('/api/hr/employees');
+    expect(blocked.status).toBe(403);
+    expect(blocked.body.code).toBe('MODULE_DISABLED');
+    expect((await admin.get('/api/production/boms')).status).toBe(403);
+    expect((await admin.get('/api/customers')).status).toBe(200);
+    await admin.put('/api/settings/modules', { enabled: list.map((m: any) => m.key) });
+    expect((await admin.get('/api/hr/employees')).status).toBe(200);
+  });
+});

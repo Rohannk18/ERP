@@ -98,6 +98,9 @@ const warehouseSchema = z.object({
 mastersRouter.post('/warehouses', requirePermission('inventory:write', 'masters:write'), ah(async (req, res) => {
   res.status(201).json(await prisma.warehouse.create({ data: parseBody(warehouseSchema, req) }));
 }));
+mastersRouter.put('/warehouses/:id', requirePermission('inventory:write', 'masters:write'), ah(async (req, res) => {
+  res.json(await prisma.warehouse.update({ where: { id: req.params.id }, data: parseBody(warehouseSchema.partial(), req) }));
+}));
 
 mastersRouter.get('/products', read, ah(async (_req, res) => {
   res.json(await prisma.product.findMany({ where: { isActive: true }, orderBy: { createdAt: 'desc' } }));

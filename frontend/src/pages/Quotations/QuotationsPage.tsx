@@ -258,8 +258,8 @@ export const QuotationsPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <FileSpreadsheet className="w-6 h-6 text-amber-400" />
+          <h1 className="text-2xl font-bold text-slate-50 tracking-tight flex items-center gap-2">
+            <FileSpreadsheet className="w-6 h-6 text-amber-600" />
             Quotations & Dynamic Revisions
           </h1>
           <p className="text-xs text-slate-400 mt-1">
@@ -270,7 +270,7 @@ export const QuotationsPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/sales/quotations/create')}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow-lg shadow-amber-600/30 transition-all"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all"
           >
             <Sparkles className="w-4 h-4" />
             Open Quotation Maker Studio
@@ -279,7 +279,7 @@ export const QuotationsPage: React.FC = () => {
             onClick={() => setCreateModalOpen(true)}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition-all"
           >
-            <Plus className="w-4 h-4 text-amber-400" />
+            <Plus className="w-4 h-4 text-amber-600" />
             Quick Draft Modal
           </button>
         </div>
@@ -300,7 +300,7 @@ export const QuotationsPage: React.FC = () => {
       </div>
 
       {/* Quotations List */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="text-slate-400 uppercase tracking-wider border-b border-slate-800 bg-slate-950/60">
@@ -326,8 +326,8 @@ export const QuotationsPage: React.FC = () => {
                   <tr key={quote.id} className="hover:bg-slate-800/50 transition-colors">
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-white text-sm">{quote.quotationCode}</span>
-                        <span className="text-[11px] font-mono bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/40 font-bold">
+                        <span className="font-mono font-bold text-slate-50 text-sm">{quote.quotationCode}</span>
+                        <span className="text-[11px] font-mono bg-amber-500/20 text-amber-700 px-1.5 py-0.5 rounded border border-amber-500/40 font-bold">
                           V{quote.versionNumber}
                         </span>
                         {!quote.isActiveVersion && (
@@ -337,7 +337,7 @@ export const QuotationsPage: React.FC = () => {
                       <div className="text-slate-500 text-[11px] mt-0.5 font-mono">Date: {quote.quotationDate}</div>
                     </td>
                     <td className="py-3.5 px-4 font-medium text-slate-200">
-                      <div className="font-semibold text-white">{quote.customerName}</div>
+                      <div className="font-semibold text-slate-50">{quote.customerName}</div>
                       <div className="text-slate-400 text-[11px]">{quote.customerEmail || 'client@enterprise.com'}</div>
                     </td>
                     <td className="py-3.5 px-4">
@@ -345,11 +345,11 @@ export const QuotationsPage: React.FC = () => {
                         {quote.items.length} Products Quoted ({quote.items.map(it => it.productName.split(' ')[0]).slice(0, 2).join(', ')}...)
                       </div>
                       {quote.discountTotal > 0 && (
-                        <div className="text-emerald-400 font-mono text-[11px]">Disc: -₹{quote.discountTotal.toLocaleString()}</div>
+                        <div className="text-emerald-600 font-mono text-[11px]">Disc: -₹{quote.discountTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-400 text-sm">
-                      ₹{quote.grandTotal.toLocaleString()}
+                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-600 text-sm">
+                      ₹{quote.grandTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                     </td>
                     <td className="py-3.5 px-4">
                       <StatusBadge status={quote.approvalStatus} size="sm" />
@@ -368,14 +368,14 @@ export const QuotationsPage: React.FC = () => {
                           className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1"
                           title="Preview Official PDF Quote"
                         >
-                          <FileText className="w-3.5 h-3.5 text-amber-400" /> PDF View
+                          <FileText className="w-3.5 h-3.5 text-amber-600" /> PDF View
                         </button>
 
                         {/* Send Email */}
                         {quote.isActiveVersion && (
                           <button
                             onClick={() => handleSendEmail(quote)}
-                            className="px-2.5 py-1.5 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 text-xs font-semibold flex items-center gap-1"
+                            className="px-2.5 py-1.5 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 text-blue-700 text-xs font-semibold flex items-center gap-1"
                             title="Send PDF to Lead / Customer via Email"
                           >
                             <Send className="w-3.5 h-3.5" /> Send
@@ -399,7 +399,7 @@ export const QuotationsPage: React.FC = () => {
                               setSelectedQuoteForAction(quote);
                               setRevisionModalOpen(true);
                             }}
-                            className="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs"
+                            className="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-50 text-xs"
                             title="Revise & Clone to V2"
                           >
                             <Copy className="w-3.5 h-3.5" />
@@ -423,19 +423,19 @@ export const QuotationsPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-slate-900 border border-amber-500/50 w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+              className="bg-slate-900 border border-amber-500/50 w-full max-w-4xl rounded-xl shadow-sm overflow-hidden max-h-[90vh] flex flex-col"
             >
               <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-lg bg-amber-500/20 text-amber-400">
+                  <div className="p-2 rounded-lg bg-amber-500/20 text-amber-600">
                     <Plus className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white">Manual Quotation Builder</h3>
+                    <h3 className="text-base font-bold text-slate-50">Manual Quotation Builder</h3>
                     <p className="text-xs text-slate-400">Select customer, pick products from catalog, configure prices & discounts.</p>
                   </div>
                 </div>
-                <button onClick={() => setCreateModalOpen(false)} className="text-slate-400 hover:text-white p-1">
+                <button onClick={() => setCreateModalOpen(false)} className="text-slate-400 hover:text-slate-50 p-1">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -448,7 +448,7 @@ export const QuotationsPage: React.FC = () => {
                     <select
                       value={selectedCustomerId}
                       onChange={e => setSelectedCustomerId(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-amber-500"
                     >
                       {customers.map(c => (
                         <option key={c.id} value={c.id}>{c.companyName} ({c.name} • {c.tier})</option>
@@ -461,7 +461,7 @@ export const QuotationsPage: React.FC = () => {
                     <select
                       value={paymentTerms}
                       onChange={e => setPaymentTerms(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-amber-500"
                     >
                       <option value="30_DAYS_NET">30 Days Net</option>
                       <option value="100_PERCENT_ADVANCE">100% Advance Wire Transfer</option>
@@ -475,8 +475,8 @@ export const QuotationsPage: React.FC = () => {
                 <div className="border border-slate-800 rounded-xl p-4 bg-slate-950/40 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                        <ShoppingBag className="w-4 h-4 text-amber-400" />
+                      <span className="text-xs font-bold text-slate-50 uppercase tracking-wider flex items-center gap-2">
+                        <ShoppingBag className="w-4 h-4 text-amber-600" />
                         Quotation Line Items ({builderItems.length})
                       </span>
                       <span className="text-[11px] text-slate-500">Pick from 20+ Mobiles, Laptops, Headphones, or Power Banks.</span>
@@ -485,7 +485,7 @@ export const QuotationsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleAddItemRow}
-                      className="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-xs font-bold flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-700 hover:bg-emerald-700/30 text-xs font-bold flex items-center gap-1"
                     >
                       <Plus className="w-3.5 h-3.5" /> Add Product Row
                     </button>
@@ -505,7 +505,7 @@ export const QuotationsPage: React.FC = () => {
                             <select
                               value={item.productId}
                               onChange={e => handleProductSelect(idx, e.target.value)}
-                              className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white font-medium"
+                              className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-50 font-medium"
                             >
                               {products.map(p => (
                                 <option key={p.id} value={p.id}>[{p.category}] {p.name}</option>
@@ -523,7 +523,7 @@ export const QuotationsPage: React.FC = () => {
                                 updated[idx].unitPrice = Number(e.target.value);
                                 setBuilderItems(updated);
                               }}
-                              className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-white font-mono"
+                              className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-50 font-mono"
                             />
                           </div>
 
@@ -538,7 +538,7 @@ export const QuotationsPage: React.FC = () => {
                                 updated[idx].quantity = Number(e.target.value);
                                 setBuilderItems(updated);
                               }}
-                              className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-white font-mono text-center"
+                              className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-50 font-mono text-center"
                             />
                           </div>
 
@@ -554,14 +554,14 @@ export const QuotationsPage: React.FC = () => {
                                 updated[idx].discountPercentage = Number(e.target.value);
                                 setBuilderItems(updated);
                               }}
-                              className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-amber-300 font-mono text-center"
+                              className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-amber-700 font-mono text-center"
                             />
                           </div>
 
                           <div className="col-span-2 text-right">
                             <label className="text-[10px] text-slate-400 block mb-0.5">Line Total (Tax Incl)</label>
-                            <span className="font-mono font-bold text-emerald-400 text-xs block py-1.5">
-                              ₹{lineTotal.toLocaleString()}
+                            <span className="font-mono font-bold text-emerald-600 text-xs block py-1.5">
+                              ₹{lineTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                             </span>
                           </div>
 
@@ -570,7 +570,7 @@ export const QuotationsPage: React.FC = () => {
                               type="button"
                               onClick={() => handleRemoveItemRow(idx)}
                               disabled={builderItems.length <= 1}
-                              className="text-slate-500 hover:text-rose-400 p-1 disabled:opacity-20"
+                              className="text-slate-500 hover:text-rose-600 p-1 disabled:opacity-20"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -589,26 +589,26 @@ export const QuotationsPage: React.FC = () => {
                       rows={2}
                       value={warrantyTerms}
                       onChange={e => setWarrantyTerms(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-xs text-white"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-xs text-slate-50"
                     />
                   </div>
 
                   <div className="space-y-1.5 text-xs text-slate-300">
                     <div className="flex justify-between">
                       <span className="text-slate-400">Gross Subtotal:</span>
-                      <span className="font-mono text-white font-bold">₹{calculateSubtotal().toLocaleString()}</span>
+                      <span className="font-mono text-slate-50 font-bold">₹{calculateSubtotal().toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                     </div>
-                    <div className="flex justify-between text-amber-400">
+                    <div className="flex justify-between text-amber-600">
                       <span>Total Corporate Discount:</span>
-                      <span className="font-mono font-bold">-₹{calculateDiscountTotal().toLocaleString()}</span>
+                      <span className="font-mono font-bold">-₹{calculateDiscountTotal().toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                     </div>
                     <div className="flex justify-between text-slate-400">
                       <span>GST Tax (18%):</span>
-                      <span className="font-mono font-bold text-white">₹{calculateTaxTotal().toLocaleString()}</span>
+                      <span className="font-mono font-bold text-slate-50">₹{calculateTaxTotal().toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                     </div>
-                    <div className="flex justify-between pt-2 border-t border-slate-800 text-sm font-bold text-emerald-400">
+                    <div className="flex justify-between pt-2 border-t border-slate-800 text-sm font-bold text-emerald-600">
                       <span>Final Quotation Value:</span>
-                      <span className="font-mono">₹{calculateGrandTotal().toLocaleString()}</span>
+                      <span className="font-mono">₹{calculateGrandTotal().toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                     </div>
                   </div>
                 </div>
@@ -623,7 +623,7 @@ export const QuotationsPage: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-lg shadow-amber-600/30 flex items-center gap-2"
+                    className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-2"
                   >
                     <FileText className="w-4 h-4" /> Save & Generate Quotation
                   </button>
@@ -642,12 +642,12 @@ export const QuotationsPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white text-slate-900 w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden my-8"
+              className="bg-white text-slate-900 w-full max-w-3xl rounded-xl shadow-sm overflow-hidden my-8"
             >
               {/* Header Action Bar */}
-              <div className="bg-slate-900 text-white px-6 py-3.5 flex items-center justify-between no-print">
+              <div className="bg-slate-900 text-slate-50 px-6 py-3.5 flex items-center justify-between no-print">
                 <div className="flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-amber-400" />
+                  <FileText className="w-5 h-5 text-amber-600" />
                   <span className="font-bold text-sm">Official Commercial Quotation ({selectedQuoteForAction.quotationCode}-V{selectedQuoteForAction.versionNumber})</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -666,7 +666,7 @@ export const QuotationsPage: React.FC = () => {
                   >
                     <Mail className="w-3.5 h-3.5" /> Send PDF to Customer Email
                   </button>
-                  <button onClick={() => setPDFModalOpen(false)} className="p-1 text-slate-400 hover:text-white">
+                  <button onClick={() => setPDFModalOpen(false)} className="p-1 text-slate-400 hover:text-slate-50">
                     <X className="w-5 h-5" />
                   </button>
                 </div>
@@ -677,7 +677,7 @@ export const QuotationsPage: React.FC = () => {
                 {/* Company Header */}
                 <div className="flex justify-between items-start border-b pb-6">
                   <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight">QUANTUM ERP TECH SOLUTIONS</h2>
+                    <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">QUANTUM ERP TECH SOLUTIONS</h2>
                     <p className="text-xs text-slate-600 mt-1">Enterprise Hardware & IT Infrastructure Provider</p>
                     <p className="text-xs text-slate-600">Plot 108, Andheri East, Mumbai, Maharashtra 400093 • GSTIN: 27AABCA9999Z1Z5</p>
                     <p className="text-xs text-slate-600">Email: sales@quantumerp.com • Tel: +91 (22) 6700-1122</p>
@@ -732,10 +732,10 @@ export const QuotationsPage: React.FC = () => {
                           <div className="text-slate-500 text-[11px] font-mono">{it.sku}</div>
                         </td>
                         <td className="py-3 px-3 text-center font-bold font-mono">{it.quantity}</td>
-                        <td className="py-3 px-3 text-right font-mono">₹{it.unitPrice.toLocaleString()}</td>
+                        <td className="py-3 px-3 text-right font-mono">₹{it.unitPrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
                         <td className="py-3 px-3 text-right font-mono text-amber-700">{it.discountPercentage}%</td>
-                        <td className="py-3 px-3 text-right font-mono">₹{it.taxAmount.toLocaleString()}</td>
-                        <td className="py-3 px-3 text-right font-mono font-bold text-slate-900">₹{it.lineTotal.toLocaleString()}</td>
+                        <td className="py-3 px-3 text-right font-mono">₹{it.taxAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+                        <td className="py-3 px-3 text-right font-mono font-bold text-slate-900">₹{it.lineTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -746,21 +746,21 @@ export const QuotationsPage: React.FC = () => {
                   <div className="w-72 space-y-2 text-xs border-t-2 border-slate-900 pt-3">
                     <div className="flex justify-between text-slate-700">
                       <span>Gross Amount:</span>
-                      <span className="font-mono">₹{selectedQuoteForAction.subtotal.toLocaleString()}</span>
+                      <span className="font-mono">₹{selectedQuoteForAction.subtotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                     </div>
                     {selectedQuoteForAction.discountTotal > 0 && (
                       <div className="flex justify-between text-amber-700 font-semibold">
                         <span>Enterprise Discount:</span>
-                        <span className="font-mono">-₹{selectedQuoteForAction.discountTotal.toLocaleString()}</span>
+                        <span className="font-mono">-₹{selectedQuoteForAction.discountTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-slate-700">
                       <span>CGST (9%) + SGST (9%):</span>
-                      <span className="font-mono">₹{selectedQuoteForAction.taxTotal.toLocaleString()}</span>
+                      <span className="font-mono">₹{selectedQuoteForAction.taxTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                     </div>
-                    <div className="flex justify-between text-base font-black border-t pt-2 text-slate-900">
+                    <div className="flex justify-between text-base font-semibold border-t pt-2 text-slate-900">
                       <span>Total Amount (INR):</span>
-                      <span className="font-mono text-emerald-700">₹{selectedQuoteForAction.grandTotal.toLocaleString()}</span>
+                      <span className="font-mono text-emerald-700">₹{selectedQuoteForAction.grandTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                     </div>
                   </div>
                 </div>
@@ -797,10 +797,10 @@ export const QuotationsPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-slate-900 border border-amber-500/50 w-full max-w-lg rounded-2xl shadow-2xl p-6 space-y-4"
+              className="bg-slate-900 border border-amber-500/50 w-full max-w-lg rounded-xl shadow-sm p-6 space-y-4"
             >
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Copy className="w-5 h-5 text-amber-400" />
+              <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                <Copy className="w-5 h-5 text-amber-600" />
                 Create Quotation Revision V{selectedQuoteForAction.versionNumber + 1}
               </h3>
               <p className="text-xs text-slate-400">Locks version V{selectedQuoteForAction.versionNumber} in audit history and increments active version.</p>
@@ -813,7 +813,7 @@ export const QuotationsPage: React.FC = () => {
                   placeholder="e.g. Additional 5% discount applied after client pricing meeting..."
                   value={revisionNote}
                   onChange={e => setRevisionNote(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-amber-500"
+                  className="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-xs text-slate-50 focus:outline-none focus:border-amber-500"
                 />
               </div>
 
@@ -828,7 +828,7 @@ export const QuotationsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCreateRevision}
-                  className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold"
+                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
                 >
                   Confirm Revision
                 </button>

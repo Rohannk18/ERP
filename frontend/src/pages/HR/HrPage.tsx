@@ -5,7 +5,7 @@ import { useApp } from '../../context/AppContext';
 import { Badge, Button, Card, DataTable, ErrorNote, Field, Input, Modal, PageHeader, Select, Stat, Tabs, inr, useLoad } from '../../components/ui/kit';
 
 const ATT = ['PRESENT', 'ABSENT', 'HALF_DAY', 'LEAVE', 'HOLIDAY', 'WEEKLY_OFF'];
-const attTone: Record<string, string> = { PRESENT: 'text-emerald-400', ABSENT: 'text-red-400', HALF_DAY: 'text-amber-400', LEAVE: 'text-blue-400', HOLIDAY: 'text-slate-400', WEEKLY_OFF: 'text-slate-500' };
+const attTone: Record<string, string> = { PRESENT: 'text-emerald-600', ABSENT: 'text-red-600', HALF_DAY: 'text-amber-600', LEAVE: 'text-blue-600', HOLIDAY: 'text-slate-400', WEEKLY_OFF: 'text-slate-500' };
 const nice = (s: string) => s.replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase());
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const lastMonth = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 7); };

@@ -97,18 +97,18 @@ export const InventoryPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Boxes className="w-6 h-6 text-emerald-400" />
+          <h1 className="text-2xl font-bold text-slate-50 tracking-tight flex items-center gap-2">
+            <Boxes className="w-6 h-6 text-emerald-600" />
             Inventory Master & Multi-Warehouse Stock
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Real-time stock balance model: <strong className="text-white">Physical Stock - Reserved - Allocated = Available</strong> across Mumbai, Delhi, and Bengaluru hubs.
+            Real-time stock balance model: <strong className="text-slate-50">Physical Stock - Reserved - Allocated = Available</strong> across Mumbai, Delhi, and Bengaluru hubs.
           </p>
         </div>
 
         <button
           onClick={() => setAddProductModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 transition-all"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition-all"
         >
           <Plus className="w-4 h-4" />
           + Add New Product (Admin)
@@ -142,7 +142,7 @@ export const InventoryPage: React.FC = () => {
           onClick={() => setActiveTab('matrix')}
           className={`px-4 py-2 rounded-t-xl text-xs font-semibold transition-all border-b-2 ${
             activeTab === 'matrix'
-              ? 'bg-slate-900 text-emerald-400 border-emerald-500'
+              ? 'bg-slate-900 text-emerald-600 border-emerald-500'
               : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-850'
           }`}
         >
@@ -152,7 +152,7 @@ export const InventoryPage: React.FC = () => {
           onClick={() => setActiveTab('movements')}
           className={`px-4 py-2 rounded-t-xl text-xs font-semibold transition-all border-b-2 ${
             activeTab === 'movements'
-              ? 'bg-slate-900 text-emerald-400 border-emerald-500'
+              ? 'bg-slate-900 text-emerald-600 border-emerald-500'
               : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-850'
           }`}
         >
@@ -176,7 +176,7 @@ export const InventoryPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="text-slate-400 uppercase tracking-wider border-b border-slate-800 bg-slate-950/60">
@@ -198,23 +198,23 @@ export const InventoryPage: React.FC = () => {
                     return (
                       <tr key={item.product.id} className="hover:bg-slate-800/50 transition-colors">
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-white text-sm">{item.product.name}</div>
-                          <div className="text-emerald-400 font-mono text-[11px]">{item.product.sku}</div>
+                          <div className="font-semibold text-slate-50 text-sm">{item.product.name}</div>
+                          <div className="text-emerald-600 font-mono text-[11px]">{item.product.sku}</div>
                         </td>
                         <td className="py-3.5 px-4">
                           <span className="bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700 font-medium">
                             {item.product.category}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 font-mono font-bold text-white">
-                          ₹{item.product.standardPrice.toLocaleString()}
+                        <td className="py-3.5 px-4 font-mono font-bold text-slate-50">
+                          ₹{item.product.standardPrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                         </td>
-                        <td className="py-3.5 px-4 font-mono font-bold text-white">{item.stockInfo.totalPhysical}</td>
-                        <td className="py-3.5 px-4 font-mono font-bold text-blue-400">{item.stockInfo.totalAllocated}</td>
+                        <td className="py-3.5 px-4 font-mono font-bold text-slate-50">{item.stockInfo.totalPhysical}</td>
+                        <td className="py-3.5 px-4 font-mono font-bold text-blue-600">{item.stockInfo.totalAllocated}</td>
                         <td className="py-3.5 px-4">
-                          <div className="font-mono font-bold text-emerald-400 text-sm">{item.stockInfo.totalAvailable}</div>
+                          <div className="font-mono font-bold text-emerald-600 text-sm">{item.stockInfo.totalAvailable}</div>
                           {isLowStock && (
-                            <span className="text-[10px] bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded flex items-center gap-1 w-fit mt-0.5">
+                            <span className="text-[10px] bg-rose-500/20 text-rose-700 px-1.5 py-0.5 rounded flex items-center gap-1 w-fit mt-0.5">
                               <AlertTriangle className="w-3 h-3" /> Low Stock
                             </span>
                           )}
@@ -224,7 +224,7 @@ export const InventoryPage: React.FC = () => {
                             {item.stockInfo.byWarehouse.map((wh, wIdx) => (
                               <div key={wIdx} className="text-[11px] text-slate-300 flex justify-between gap-4 font-mono">
                                 <span className="text-slate-400">{wh.warehouseId.toUpperCase()}:</span>
-                                <span>Avail: <strong className="text-emerald-400">{wh.available}</strong> (Phys: {wh.physical} | Alloc: {wh.allocated})</span>
+                                <span>Avail: <strong className="text-emerald-600">{wh.available}</strong> (Phys: {wh.physical} | Alloc: {wh.allocated})</span>
                               </div>
                             ))}
                           </div>
@@ -242,10 +242,10 @@ export const InventoryPage: React.FC = () => {
 
       {/* Tab 2: Stock Movement Ledger */}
       {activeTab === 'movements' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
           <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Clock className="w-4 h-4 text-emerald-400" />
+            <h3 className="text-sm font-bold text-slate-50 flex items-center gap-2">
+              <Clock className="w-4 h-4 text-emerald-600" />
               Immutable Stock Movement Audit Ledger
             </h3>
             <span className="text-xs text-slate-500">Every stock modification is logged with transaction origin.</span>
@@ -269,16 +269,16 @@ export const InventoryPage: React.FC = () => {
                   <tr key={mov.id} className="hover:bg-slate-800/50">
                     <td className="py-3 px-4 text-slate-400">{new Date(mov.timestamp).toLocaleString('en-IN')}</td>
                     <td className="py-3 px-4">
-                      <span className="bg-slate-800 text-emerald-400 px-2 py-0.5 rounded border border-slate-700 text-[11px] font-sans font-semibold">
+                      <span className="bg-slate-800 text-emerald-600 px-2 py-0.5 rounded border border-slate-700 text-[11px] font-sans font-semibold">
                         {mov.movementType}
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-sans font-medium text-white">{mov.productId}</td>
+                    <td className="py-3 px-4 font-sans font-medium text-slate-50">{mov.productId}</td>
                     <td className="py-3 px-4">{mov.warehouseId}</td>
-                    <td className={`py-3 px-4 font-bold ${mov.quantity > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                    <td className={`py-3 px-4 font-bold ${mov.quantity > 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
                       {mov.quantity > 0 ? `+${mov.quantity}` : mov.quantity}
                     </td>
-                    <td className="py-3 px-4 text-blue-400">{mov.referenceType}: {mov.referenceId}</td>
+                    <td className="py-3 px-4 text-blue-600">{mov.referenceType}: {mov.referenceId}</td>
                     <td className="py-3 px-4 font-sans text-slate-400 text-[11px]">{mov.notes}</td>
                   </tr>
                 ))}
@@ -296,19 +296,19 @@ export const InventoryPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-slate-900 border border-emerald-500/50 w-full max-w-xl rounded-2xl shadow-2xl p-6 space-y-4"
+              className="bg-slate-900 border border-emerald-500/50 w-full max-w-xl rounded-xl shadow-sm p-6 space-y-4"
             >
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
+                  <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-600">
                     <Plus className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white">Add New Product Master (Admin)</h3>
+                    <h3 className="text-base font-bold text-slate-50">Add New Product Master (Admin)</h3>
                     <p className="text-xs text-slate-400">Create SKU and initialize multi-warehouse stock.</p>
                   </div>
                 </div>
-                <button onClick={() => setAddProductModalOpen(false)} className="text-slate-400 hover:text-white">
+                <button onClick={() => setAddProductModalOpen(false)} className="text-slate-400 hover:text-slate-50">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -322,7 +322,7 @@ export const InventoryPage: React.FC = () => {
                     placeholder="e.g. Apple iPad Pro 13-inch M4 256GB WiFi Space Black"
                     value={newProduct.name}
                     onChange={e => setNewProduct({ ...newProduct, name: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
@@ -332,7 +332,7 @@ export const InventoryPage: React.FC = () => {
                     <select
                       value={newProduct.category}
                       onChange={e => setNewProduct({ ...newProduct, category: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50"
                     >
                       <option value="Mobiles">Mobiles & Smartphones</option>
                       <option value="Laptops">Laptops & Workstations</option>
@@ -349,7 +349,7 @@ export const InventoryPage: React.FC = () => {
                       placeholder="Auto-generated if empty"
                       value={newProduct.sku}
                       onChange={e => setNewProduct({ ...newProduct, sku: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white font-mono"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 font-mono"
                     />
                   </div>
                   <div>
@@ -359,7 +359,7 @@ export const InventoryPage: React.FC = () => {
                       placeholder="e.g. 85171300"
                       value={newProduct.hsnCode}
                       onChange={e => setNewProduct({ ...newProduct, hsnCode: e.target.value.replace(/\D/g, '') })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white font-mono"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 font-mono"
                     />
                   </div>
                 </div>
@@ -372,7 +372,7 @@ export const InventoryPage: React.FC = () => {
                       required
                       value={newProduct.standardPrice}
                       onChange={e => setNewProduct({ ...newProduct, standardPrice: Number(e.target.value) })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-emerald-400 font-bold font-mono"
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-emerald-600 font-bold font-mono"
                     />
                   </div>
 
@@ -392,7 +392,7 @@ export const InventoryPage: React.FC = () => {
                       type="number"
                       value={newProduct.initialStock}
                       onChange={e => setNewProduct({ ...newProduct, initialStock: Number(e.target.value) })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white font-mono font-bold"
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-50 font-mono font-bold"
                     />
                   </div>
                 </div>
@@ -407,7 +407,7 @@ export const InventoryPage: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/30"
+                    className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm"
                   >
                     Add Product & Seed Stock
                   </button>

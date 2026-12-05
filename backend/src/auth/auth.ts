@@ -25,8 +25,8 @@ declare global {
   }
 }
 
-export function publicUser(u: { id: string; name: string; email: string; role: string; department: string; avatarUrl?: string | null }) {
-  return { id: u.id, name: u.name, email: u.email, role: u.role, department: u.department, avatarUrl: u.avatarUrl ?? undefined };
+export function publicUser(u: { id: string; name: string; email: string; role: string; department: string; avatarUrl?: string | null; isActive?: boolean; createdAt?: Date }) {
+  return { id: u.id, name: u.name, email: u.email, role: u.role, department: u.department, avatarUrl: u.avatarUrl ?? undefined, isActive: u.isActive ?? true, createdAt: u.createdAt };
 }
 
 export function signToken(user: AuthUser) {

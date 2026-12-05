@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { User, UserRole, NotificationItem, SystemSettings } from '../types';
-import { api, authToken, DEMO_MODE } from '../services/api';
+import { api, authToken, DEMO_MODE, http } from '../services/api';
 
 export interface Toast {
   id: string;
@@ -37,6 +37,17 @@ export interface AppContextType {
   setCommandPaletteOpen: (open: boolean) => void;
   globalRefreshTrigger: number;
   triggerGlobalRefresh: () => void;
+  /** Optional modules the admin has switched on or off (Settings → Modules). */
+  modules: ModuleInfo[];
+  moduleOn: (key?: string) => boolean;
+  refreshModules: () => Promise<void>;
+}
+
+export interface ModuleInfo {
+  key: string;
+  label: string;
+  description: string;
+  enabled: boolean;
 }
 
 const anonymous: User = { id: '', name: '', email: '', role: 'SALES_EXEC', department: '' };
@@ -53,6 +64,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [isCommandPaletteOpen, setCommandPaletteOpen] = useState<boolean>(false);
   const [globalRefreshTrigger, setGlobalRefreshTrigger] = useState<number>(0);
+  const [modules, setModules] = useState<ModuleInfo[]>([]);
+  const refreshModules = useCallback(async () => {
+    if (DEMO_MODE) return;
+    try {
+      setModules(await http.get<ModuleInfo[]>('/settings/modules'));
+    } catch {
+      /* older API without module switches: everything stays on */
+    }
+  }, []);
+  const moduleOn = (key?: string) => !key || modules.find(m => m.key === key)?.enabled !== false;
 
   const isAuthenticated = !!currentUser.id;
 
@@ -86,6 +107,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       api.getUsers().then(setUsers).catch(console.error),
       refreshSettings(),
       refreshNotifications(),
+      refreshModules(),
     ]);
   };
 
@@ -197,6 +219,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toasts,
         showToast,
         removeToast,
+        modules,
+        moduleOn,
+        refreshModules,
         isCommandPaletteOpen,
         setCommandPaletteOpen,
         globalRefreshTrigger,

@@ -22,7 +22,7 @@ const Section: React.FC<{ title: string; rows: { code: string; name: string; amo
             <td className="py-2 text-right text-slate-200">{inr(r.amount)}</td>
           </tr>
         ))}
-        <tr><td /><td className="py-2 font-semibold text-white">Total</td><td className="py-2 text-right font-semibold text-white">{inr(total)}</td></tr>
+        <tr><td /><td className="py-2 font-semibold text-slate-50">Total</td><td className="py-2 text-right font-semibold text-slate-50">{inr(total)}</td></tr>
       </tbody>
     </table>
   </Card>
@@ -179,12 +179,12 @@ export const AccountingPage: React.FC = () => {
                 <Input className="col-span-2" type="number" placeholder="Debit" value={l.debit || ''} onChange={e => setLine(i, { debit: e.target.value, credit: 0 })} />
                 <Input className="col-span-2" type="number" placeholder="Credit" value={l.credit || ''} onChange={e => setLine(i, { credit: e.target.value, debit: 0 })} />
                 <div className="col-span-2"><Select value={l.costCentreId} placeholder="Cost centre" options={(ccs.data ?? []).map(c => ({ value: c.id, label: c.code }))} onChange={e => setLine(i, { costCentreId: e.target.value })} /></div>
-                <button className="col-span-1 text-slate-500 hover:text-red-400" onClick={() => setJv({ ...jv, lines: jv.lines.filter((_: any, j: number) => j !== i) })} disabled={jv.lines.length <= 2}><Trash2 className="w-4 h-4" /></button>
+                <button className="col-span-1 text-slate-500 hover:text-red-600" onClick={() => setJv({ ...jv, lines: jv.lines.filter((_: any, j: number) => j !== i) })} disabled={jv.lines.length <= 2}><Trash2 className="w-4 h-4" /></button>
               </div>
             ))}
             <div className="flex justify-between items-center">
               <Button variant="ghost" icon={Plus} onClick={() => setJv({ ...jv, lines: [...jv.lines, { accountId: '', debit: 0, credit: 0, costCentreId: '' }] })}>Add line</Button>
-              <span className={`text-sm ${Math.abs(dr - cr) < 0.005 && dr > 0 ? 'text-emerald-400' : 'text-amber-400'}`}>Debit {inr(dr)} · Credit {inr(cr)}{Math.abs(dr - cr) >= 0.005 ? ` · difference ${inr(Math.abs(dr - cr))}` : ''}</span>
+              <span className={`text-sm ${Math.abs(dr - cr) < 0.005 && dr > 0 ? 'text-emerald-600' : 'text-amber-600'}`}>Debit {inr(dr)} · Credit {inr(cr)}{Math.abs(dr - cr) >= 0.005 ? ` · difference ${inr(Math.abs(dr - cr))}` : ''}</span>
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setJv(null)}>Cancel</Button>

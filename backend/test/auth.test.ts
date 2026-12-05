@@ -46,3 +46,21 @@ describe('authentication & permissions', () => {
     for (const n of res.body) expect(n.userId).toBe(me.body.user.id);
   });
 });
+
+describe('user management', () => {
+  it('lets an admin create, deactivate and reset users, but not lock themselves out', async () => {
+    const { as, USERS, app } = await import('./helpers');
+    const request = (await import('supertest')).default;
+    const admin = as(USERS.admin);
+    const c = await admin.post('/api/users', { name: 'New Person', email: 'new.person@erp.local', role: 'SALES_EXEC', password: 'Password@1' });
+    expect(c.status).toBe(201);
+    expect((await admin.post('/api/users', { name: 'Dup', email: 'new.person@erp.local', role: 'SALES_EXEC', password: 'Password@1' })).status).toBe(409);
+    expect((await as(USERS.sales).post('/api/users', { name: 'X', email: 'x@erp.local', role: 'SALES_EXEC', password: 'Password@1' })).status).toBe(403);
+    const me = (await admin.get('/api/auth/me')).body.user ?? (await admin.get('/api/auth/me')).body;
+    expect((await admin.put(`/api/users/${me.id}`, { isActive: false })).status).toBe(400);
+    await admin.put(`/api/users/${c.body.id}`, { isActive: false });
+    const all = (await admin.get('/api/users?all=1')).body;
+    expect(all.find((u: any) => u.id === c.body.id).isActive).toBe(false);
+    expect((await request(app).post('/api/auth/login').send({ email: 'new.person@erp.local', password: 'Password@1' })).status).toBe(401);
+  });
+});

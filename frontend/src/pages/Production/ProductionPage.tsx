@@ -71,7 +71,7 @@ export const ProductionPage: React.FC = () => {
               <div className="space-y-2">
                 {rows.filter(r => r.stage === stage && !['CANCELLED', 'COMPLETED'].includes(r.status)).map(r => (
                   <button key={r.id} onClick={() => open(r.id)} className="w-full text-left bg-slate-800/70 hover:bg-slate-800 rounded-lg p-2 border border-slate-700/50">
-                    <div className="text-xs font-mono text-emerald-400">{r.woCode}</div>
+                    <div className="text-xs font-mono text-emerald-600">{r.woCode}</div>
                     <div className="text-xs text-slate-200 truncate">{r.productName}</div>
                     <div className="text-[10px] text-slate-500">{r.producedQty}/{r.quantity} · due {r.plannedEnd}</div>
                   </button>
@@ -130,7 +130,7 @@ export const ProductionPage: React.FC = () => {
                 <div className="col-span-7"><Select value={it.componentProductId} placeholder="Component" options={productOpts.filter(o => o.value !== bom.productId)} onChange={e => setBom({ ...bom, items: bom.items.map((x: any, j: number) => (j === i ? { ...x, componentProductId: e.target.value } : x)) })} /></div>
                 <Input className="col-span-2" type="number" placeholder="Qty" value={it.quantity} onChange={e => setBom({ ...bom, items: bom.items.map((x: any, j: number) => (j === i ? { ...x, quantity: e.target.value } : x)) })} />
                 <Input className="col-span-2" type="number" placeholder="Scrap %" value={it.scrapPct} onChange={e => setBom({ ...bom, items: bom.items.map((x: any, j: number) => (j === i ? { ...x, scrapPct: e.target.value } : x)) })} />
-                <button className="col-span-1 text-slate-500 hover:text-red-400" disabled={bom.items.length === 1} onClick={() => setBom({ ...bom, items: bom.items.filter((_: any, j: number) => j !== i) })}><Trash2 className="w-4 h-4" /></button>
+                <button className="col-span-1 text-slate-500 hover:text-red-600" disabled={bom.items.length === 1} onClick={() => setBom({ ...bom, items: bom.items.filter((_: any, j: number) => j !== i) })}><Trash2 className="w-4 h-4" /></button>
               </div>
             ))}
             <div className="flex justify-between">
@@ -167,7 +167,7 @@ export const ProductionPage: React.FC = () => {
             </div>
             <div className="flex gap-1 flex-wrap">
               {STAGES.map(s => (
-                <button key={s} disabled={!canWrite || !['RELEASED', 'IN_PROGRESS'].includes(detail.status) || s === 'DONE'} onClick={() => act(() => http.post(`/production/work-orders/${detail.id}/stage`, { stage: s }), `Moved to ${label(s)}`)} className={`px-2 py-1 rounded-md text-[11px] border ${detail.stage === s ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'border-slate-700 text-slate-400 hover:text-slate-200 disabled:opacity-50'}`}>{label(s)}</button>
+                <button key={s} disabled={!canWrite || !['RELEASED', 'IN_PROGRESS'].includes(detail.status) || s === 'DONE'} onClick={() => act(() => http.post(`/production/work-orders/${detail.id}/stage`, { stage: s }), `Moved to ${label(s)}`)} className={`px-2 py-1 rounded-md text-[11px] border ${detail.stage === s ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700' : 'border-slate-700 text-slate-400 hover:text-slate-200 disabled:opacity-50'}`}>{label(s)}</button>
               ))}
             </div>
             <DataTable<any>

@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Settings, Save, Sparkles, Sliders, CheckCircle2 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useApp } from '../../context/AppContext';
+import { PageHeader } from '../../components/ui/kit';
 import { SystemSettings } from '../../types';
+import { ModulesCard } from './ModulesCard';
 
 export const SettingsPage: React.FC = () => {
   const { globalRefreshTrigger, showToast } = useApp();
@@ -33,22 +35,17 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-12 max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-          <Settings className="w-6 h-6 text-slate-300" />
-          System Automation & Workflow Triggers
-        </h1>
-        <p className="text-xs text-slate-400 mt-1">
-          Configure rule-based automation engines as defined in the PRD (Invoicing triggers, stock allocation rules, and auto-indents).
-        </p>
-      </div>
+    <div className="space-y-6 pb-12 max-w-5xl">
+      <PageHeader title="Settings" subtitle="Choose the modules you use and how the ERP automates invoicing, stock allocation and purchasing." icon={Settings} />
 
-      <form onSubmit={handleSave} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+      <ModulesCard />
+
+      <h2 className="text-[15px] font-semibold text-slate-100 pt-2">Automation rules</h2>
+      <form onSubmit={handleSave} className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm space-y-6">
         {/* Section 1: Sales Invoicing Trigger */}
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-emerald-400" />
+          <h3 className="text-sm font-bold text-slate-50 uppercase tracking-wider flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-emerald-600" />
             1. Automatic Sales Invoice Trigger (PRD Sec 30)
           </h3>
           <p className="text-xs text-slate-400">Select when the ERP should automatically generate the Sales Invoice.</p>
@@ -64,7 +61,7 @@ export const SettingsPage: React.FC = () => {
                 key={opt.value}
                 className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
                   settings.invoiceTrigger === opt.value
-                    ? 'bg-emerald-500/10 border-emerald-500/80 text-white'
+                    ? 'bg-emerald-500/10 border-emerald-500/80 text-slate-50'
                     : 'bg-slate-850 border-slate-800 text-slate-400 hover:border-slate-700'
                 }`}
               >
@@ -76,7 +73,7 @@ export const SettingsPage: React.FC = () => {
                   className="mt-0.5 text-emerald-500"
                 />
                 <div>
-                  <div className="font-semibold text-xs text-white">{opt.title}</div>
+                  <div className="font-semibold text-xs text-slate-50">{opt.title}</div>
                   <div className="text-[11px] text-slate-400 mt-0.5">{opt.desc}</div>
                 </div>
               </label>
@@ -86,8 +83,8 @@ export const SettingsPage: React.FC = () => {
 
         {/* Section 2: Stock Allocation Priority */}
         <div className="space-y-3 pt-4 border-t border-slate-800">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-amber-400" />
+          <h3 className="text-sm font-bold text-slate-50 uppercase tracking-wider flex items-center gap-2">
+            <Sliders className="w-4 h-4 text-amber-600" />
             2. Multi-Warehouse Auto-Allocation Rule (PRD Sec 16)
           </h3>
 
@@ -102,7 +99,7 @@ export const SettingsPage: React.FC = () => {
                 key={opt.value}
                 className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
                   settings.allocationStrategy === opt.value
-                    ? 'bg-amber-500/10 border-amber-500/80 text-white'
+                    ? 'bg-amber-500/10 border-amber-500/80 text-slate-50'
                     : 'bg-slate-850 border-slate-800 text-slate-400 hover:border-slate-700'
                 }`}
               >
@@ -114,7 +111,7 @@ export const SettingsPage: React.FC = () => {
                   className="mt-0.5 text-amber-500"
                 />
                 <div>
-                  <div className="font-semibold text-xs text-white">{opt.title}</div>
+                  <div className="font-semibold text-xs text-slate-50">{opt.title}</div>
                   <div className="text-[11px] text-slate-400 mt-0.5">{opt.desc}</div>
                 </div>
               </label>
@@ -124,14 +121,14 @@ export const SettingsPage: React.FC = () => {
 
         {/* Section 3: Engine Automation Toggles */}
         <div className="space-y-3 pt-4 border-t border-slate-800">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+          <h3 className="text-sm font-bold text-slate-50 uppercase tracking-wider">
             3. Reactive Event Triggers
           </h3>
 
           <div className="space-y-2">
             <label className="flex items-center justify-between p-3.5 rounded-xl bg-slate-850 border border-slate-800 cursor-pointer">
               <div>
-                <span className="text-xs font-semibold text-white block">Auto Stock Check on Sales Order Approval</span>
+                <span className="text-xs font-semibold text-slate-50 block">Auto Stock Check on Sales Order Approval</span>
                 <span className="text-[11px] text-slate-400">Trigger multi-warehouse availability scan immediately when order is approved</span>
               </div>
               <input
@@ -144,7 +141,7 @@ export const SettingsPage: React.FC = () => {
 
             <label className="flex items-center justify-between p-3.5 rounded-xl bg-slate-850 border border-slate-800 cursor-pointer">
               <div>
-                <span className="text-xs font-semibold text-white block">Auto Purchase Indent on Shortage</span>
+                <span className="text-xs font-semibold text-slate-50 block">Auto Purchase Indent on Shortage</span>
                 <span className="text-[11px] text-slate-400">Automatically generate internal shortage indent strictly for the deficit quantity</span>
               </div>
               <input
@@ -157,7 +154,7 @@ export const SettingsPage: React.FC = () => {
 
             <label className="flex items-center justify-between p-3.5 rounded-xl bg-slate-850 border border-slate-800 cursor-pointer">
               <div>
-                <span className="text-xs font-semibold text-white block">Real-Time Auto-Allocation on Goods Receipt (GRN)</span>
+                <span className="text-xs font-semibold text-slate-50 block">Real-Time Auto-Allocation on Goods Receipt (GRN)</span>
                 <span className="text-[11px] text-slate-400">When consignment is received, immediately allocate stock to waiting Sales Orders</span>
               </div>
               <input
@@ -173,7 +170,7 @@ export const SettingsPage: React.FC = () => {
         <div className="pt-4 border-t border-slate-800 flex justify-end">
           <button
             type="submit"
-            className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 flex items-center gap-2"
+            className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm flex items-center gap-2"
           >
             <Save className="w-4 h-4" /> Save Configuration
           </button>
