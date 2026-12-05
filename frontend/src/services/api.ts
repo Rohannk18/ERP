@@ -9,38 +9,116 @@ import { clientDb } from './clientDatabase';
 
 const API_BASE = import.meta.env.VITE_API_URL || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:5000/api' : '/api');
 
-async function fetchJson<T>(url: string, options?: RequestInit, fallbackFn?: () => T | Promise<T>): Promise<T> {
-  try {
-    const res = await fetch(`${API_BASE}${url}`, {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...options?.headers,
-      },
-    });
+/**
+ * Offline demo mode (e.g. a static Netlify preview with no backend).
+ * Only when VITE_DEMO_MODE=true does the app use the in-browser sample database.
+ * In normal mode every call goes to the API and real errors are shown to the user,
+ * so a failed save is never reported as a success.
+ */
+export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 
-    if (res.ok) {
-      return await res.json();
-    }
-    // If backend returns 404 or 500 in standalone static Netlify mode, use fallback
-    if (fallbackFn) {
-      return await fallbackFn();
-    }
-    let errorMsg = `HTTP ${res.status}: ${res.statusText}`;
-    try {
-      const errData = await res.json();
-      if (errData.error) errorMsg = errData.error;
-    } catch {}
-    throw new Error(errorMsg);
-  } catch (err: any) {
-    if (fallbackFn) {
-      return await fallbackFn();
-    }
-    throw err;
+const TOKEN_KEY = 'quantum_erp_token';
+export const authToken = {
+  get: () => (typeof localStorage !== 'undefined' ? localStorage.getItem(TOKEN_KEY) : null),
+  set: (t: string) => localStorage.setItem(TOKEN_KEY, t),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+};
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string, public code?: string) {
+    super(message);
   }
 }
 
+async function fetchJson<T>(url: string, options?: RequestInit, demoFn?: () => T | Promise<T>): Promise<T> {
+  if (DEMO_MODE) {
+    if (demoFn) return await demoFn();
+    throw new ApiError(501, 'This action is not available in demo mode');
+  }
+  const token = authToken.get();
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${url}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options?.headers,
+      },
+    });
+  } catch {
+    throw new ApiError(0, 'Cannot reach the ERP server. Check that the backend is running.');
+  }
+
+  if (res.ok) return (await res.json()) as T;
+
+  let message = `HTTP ${res.status}: ${res.statusText}`;
+  let code: string | undefined;
+  try {
+    const body = await res.json();
+    if (body.error) message = body.error;
+    code = body.code;
+  } catch {
+    /* non-JSON error body */
+  }
+  if (res.status === 401 && !url.startsWith('/auth/')) {
+    authToken.clear();
+    window.dispatchEvent(new Event('erp:unauthorized'));
+  }
+  throw new ApiError(res.status, message, code);
+}
+
+/** Generic JSON call for the newer modules. */
+export const http = {
+  get: <T,>(url: string) => fetchJson<T>(url),
+  post: <T,>(url: string, body: unknown = {}) => fetchJson<T>(url, { method: 'POST', body: JSON.stringify(body) }),
+  put: <T,>(url: string, body: unknown = {}) => fetchJson<T>(url, { method: 'PUT', body: JSON.stringify(body) }),
+};
+
+/** Download (or open in a new tab) a PDF / Excel file from the API using the signed-in session. */
+export async function downloadFile(url: string, filename: string, openInTab = false) {
+  const token = authToken.get();
+  const res = await fetch(`${API_BASE}${url}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) {
+    let msg = `Download failed (${res.status})`;
+    try {
+      msg = (await res.json()).error ?? msg;
+    } catch {
+      /* binary */
+    }
+    throw new ApiError(res.status, msg);
+  }
+  const blob = await res.blob();
+  const href = URL.createObjectURL(blob);
+  if (openInTab) {
+    window.open(href, '_blank');
+  } else {
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = filename;
+    a.click();
+  }
+  setTimeout(() => URL.revokeObjectURL(href), 60_000);
+}
+
+export interface AuthResponse {
+  token: string;
+  user: User;
+  permissions: string[];
+}
+
 export const api = {
+  // Authentication
+  login: (email: string, password: string) =>
+    fetchJson<AuthResponse>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
+  register: (data: { name: string; email: string; password: string; company?: string }) =>
+    fetchJson<{ pending: boolean; message?: string } & Partial<AuthResponse>>('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
+  me: () => fetchJson<{ user: User; permissions: string[] }>('/auth/me'),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    fetchJson<{ success: boolean }>('/auth/change-password', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) }),
+  getPerformance: () => fetchJson<{ leadConversionRate: number | null; quoteWinRate: number | null; avgFulfilmentDays: number | null; vendorOnTimeRate: number | null; sample: Record<string, number> }>('/reports/performance', undefined, () => ({ leadConversionRate: null, quoteWinRate: null, avgFulfilmentDays: null, vendorOnTimeRate: null, sample: {} })),
+  cancelSalesOrder: (id: string, reason: string) => fetchJson<SalesOrder>(`/sales-orders/${id}/cancel`, { method: 'POST', body: JSON.stringify({ reason }) }),
+
   // Master Data
   getUsers: () => fetchJson<User[]>('/users', undefined, () => clientDb.getUsers()),
   getCustomers: () => fetchJson<Customer[]>('/customers', undefined, () => clientDb.getCustomers()),

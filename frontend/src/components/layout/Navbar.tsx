@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Bell, Plus, User, Check, ChevronDown, Shield, RefreshCw } from 'lucide-react';
+import { Search, Bell, Check, ChevronDown, RefreshCw, LogOut } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { UserRole } from '../../types';
 
@@ -13,6 +13,8 @@ export const Navbar: React.FC = () => {
     markNotificationRead,
     setCommandPaletteOpen,
     triggerGlobalRefresh,
+    logout,
+    isDemoMode,
   } = useApp();
 
   const [isNotifOpen, setNotifOpen] = useState(false);
@@ -28,18 +30,21 @@ export const Navbar: React.FC = () => {
     { role: 'PURCHASE_MGR', title: 'Purchase Manager', desc: 'Indents, Consolidation & POs' },
     { role: 'FINANCE', title: 'Finance / Accounts', desc: 'Invoices & Payment Receipts' },
     { role: 'APPROVER', title: 'Approver Committee', desc: 'Dynamic Multi-tier Authorizations' },
+    { role: 'PRODUCTION_MGR', title: 'Production Manager', desc: 'BOMs & Work Orders' },
+    { role: 'SERVICE_MGR', title: 'Service Manager', desc: 'Tickets & AMC Contracts' },
+    { role: 'HR_MGR', title: 'HR Manager', desc: 'Employees, Leave & Payroll' },
   ];
 
   return (
-    <header className="h-16 bg-slate-900 border-b border-slate-800 px-6 flex items-center justify-between sticky top-0 z-30 shadow-md">
+    <header className="h-14 shrink-0 bg-white/95 backdrop-blur border-b border-slate-700 px-6 flex items-center justify-between sticky top-0 z-30">
       {/* Left: Search Trigger */}
       <div className="flex items-center gap-4 flex-1 max-w-lg">
         <button
           onClick={() => setCommandPaletteOpen(true)}
-          className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 text-slate-400 text-xs transition-all shadow-inner group"
+          className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-750 border border-slate-700 text-slate-400 text-[13px] transition-colors group"
         >
           <span className="flex items-center gap-2">
-            <Search className="w-4 h-4 text-slate-500 group-hover:text-emerald-400 transition-colors" />
+            <Search className="w-4 h-4 text-slate-500 group-hover:text-emerald-600 transition-colors" />
             <span>Search orders, customers, quotes, items...</span>
           </span>
           <kbd className="bg-slate-900 text-slate-400 px-2 py-0.5 rounded text-[10px] font-mono border border-slate-700">
@@ -54,7 +59,7 @@ export const Navbar: React.FC = () => {
         <button
           onClick={triggerGlobalRefresh}
           title="Refresh Data"
-          className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+          className="p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
         </button>
@@ -63,43 +68,61 @@ export const Navbar: React.FC = () => {
         <div className="relative">
           <button
             onClick={() => setRoleDropdownOpen(!isRoleDropdownOpen)}
-            className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-emerald-500/50 transition-all text-xs"
+            className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-lg hover:bg-slate-800 transition-colors"
           >
-            <Shield className="w-4 h-4 text-emerald-400" />
-            <div className="text-left">
-              <div className="text-[10px] text-slate-400 uppercase font-semibold">Active Persona</div>
-              <div className="font-bold text-slate-100 flex items-center gap-1">
-                {currentUser.name} ({currentUser.role.replace(/_/g, ' ')})
-                <ChevronDown className="w-3 h-3 text-slate-400" />
-              </div>
+            <span className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 text-[12px] font-semibold flex items-center justify-center">
+              {currentUser.name.split(' ').map(w => w[0]).slice(0, 2).join('')}
+            </span>
+            <div className="text-left leading-tight">
+              <div className="text-[13px] font-medium text-slate-100">{currentUser.name}</div>
+              <div className="text-[11px] text-slate-400 capitalize">{isDemoMode ? 'Demo · ' : ''}{currentUser.role.replace(/_/g, ' ').toLowerCase()}</div>
             </div>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
           </button>
 
           {isRoleDropdownOpen && (
             <div className="absolute right-0 mt-2 w-72 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-2 z-50 animate-fade-in">
-              <div className="px-3 py-2 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Switch Role Perspective (Demo Mode)
+              <div className="px-3 py-2 border-b border-slate-800">
+                <div className="text-xs font-semibold text-slate-100">{currentUser.name}</div>
+                <div className="text-[10px] text-slate-400">{currentUser.email} · {currentUser.department}</div>
               </div>
-              <div className="max-h-80 overflow-y-auto p-1 space-y-1">
-                {roles.map(r => (
+              {isDemoMode && (
+                <div className="max-h-80 overflow-y-auto p-1 space-y-1">
+                  <div className="px-2 pt-1 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Switch persona (demo mode)</div>
+                  {roles.map(r => (
+                    <button
+                      key={r.role}
+                      onClick={() => {
+                        switchRole(r.role);
+                        setRoleDropdownOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-lg text-left transition-colors ${
+                        currentUser.role === r.role ? 'bg-emerald-500/10 text-emerald-600' : 'hover:bg-slate-800 text-slate-300'
+                      }`}
+                    >
+                      <div>
+                        <div className="text-xs font-semibold">{r.title}</div>
+                        <div className="text-[10px] text-slate-400">{r.desc}</div>
+                      </div>
+                      {currentUser.role === r.role && <Check className="w-4 h-4 text-emerald-600" />}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {!isDemoMode && (
+                <div className="p-1">
                   <button
-                    key={r.role}
                     onClick={() => {
-                      switchRole(r.role);
                       setRoleDropdownOpen(false);
+                      logout();
+                      navigate('/');
                     }}
-                    className={`w-full flex items-center justify-between p-2.5 rounded-lg text-left transition-colors ${
-                      currentUser.role === r.role ? 'bg-emerald-500/10 text-emerald-400' : 'hover:bg-slate-800 text-slate-300'
-                    }`}
+                    className="w-full flex items-center gap-2 p-2.5 rounded-lg text-left text-xs font-semibold text-rose-700 hover:bg-rose-500/10"
                   >
-                    <div>
-                      <div className="text-xs font-semibold">{r.title}</div>
-                      <div className="text-[10px] text-slate-400">{r.desc}</div>
-                    </div>
-                    {currentUser.role === r.role && <Check className="w-4 h-4 text-emerald-400" />}
+                    <LogOut className="w-4 h-4" /> Sign out
                   </button>
-                ))}
-              </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -108,21 +131,21 @@ export const Navbar: React.FC = () => {
         <div className="relative">
           <button
             onClick={() => setNotifOpen(!isNotifOpen)}
-            className="relative p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            className="relative p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-colors"
           >
             <Bell className="w-4 h-4" />
             {unreadNotificationCount > 0 && (
-              <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-900 animate-pulse" />
+              <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
             )}
           </button>
 
           {isNotifOpen && (
             <div className="absolute right-0 mt-2 w-80 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl overflow-hidden z-50 animate-fade-in">
               <div className="px-4 py-3 bg-slate-850 border-b border-slate-800 flex items-center justify-between">
-                <span className="text-xs font-bold text-white uppercase tracking-wider">
-                  Live Notifications ({unreadNotificationCount})
+                <span className="text-[13px] font-semibold text-slate-50">
+                  Notifications ({unreadNotificationCount})
                 </span>
-                <span className="text-[10px] text-emerald-400 font-semibold">Real-Time Event Stream</span>
+                
               </div>
               <div className="max-h-80 overflow-y-auto divide-y divide-slate-800">
                 {notifications.length === 0 ? (
@@ -141,7 +164,7 @@ export const Navbar: React.FC = () => {
                       }`}
                     >
                       <div className="flex items-center justify-between text-slate-200">
-                        <span className="font-semibold text-emerald-400">{notif.title}</span>
+                        <span className="font-semibold text-emerald-600">{notif.title}</span>
                         {!notif.isRead && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
                       </div>
                       <p className="text-slate-400 mt-1 text-[11px] leading-relaxed">{notif.message}</p>

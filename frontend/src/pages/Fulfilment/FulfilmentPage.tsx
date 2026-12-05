@@ -60,8 +60,8 @@ export const FulfilmentPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Truck className="w-6 h-6 text-cyan-400" />
+          <h1 className="text-2xl font-bold text-slate-50 tracking-tight flex items-center gap-2">
+            <Truck className="w-6 h-6 text-cyan-600" />
             Dispatch & Order Execution
           </h1>
           <p className="text-xs text-slate-400 mt-1">
@@ -76,7 +76,7 @@ export const FulfilmentPage: React.FC = () => {
           onClick={() => setActiveTab('dispatch')}
           className={`px-4 py-2 rounded-t-xl text-xs font-semibold transition-all border-b-2 ${
             activeTab === 'dispatch'
-              ? 'bg-slate-900 text-cyan-400 border-cyan-500'
+              ? 'bg-slate-900 text-cyan-600 border-cyan-500'
               : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-850'
           }`}
         >
@@ -86,7 +86,7 @@ export const FulfilmentPage: React.FC = () => {
           onClick={() => setActiveTab('execution')}
           className={`px-4 py-2 rounded-t-xl text-xs font-semibold transition-all border-b-2 ${
             activeTab === 'execution'
-              ? 'bg-slate-900 text-teal-400 border-teal-500'
+              ? 'bg-slate-900 text-teal-600 border-teal-500'
               : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-850'
           }`}
         >
@@ -96,7 +96,7 @@ export const FulfilmentPage: React.FC = () => {
 
       {/* Tab 1: Dispatches */}
       {activeTab === 'dispatch' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="text-slate-400 uppercase tracking-wider border-b border-slate-800 bg-slate-950/60">
@@ -121,15 +121,15 @@ export const FulfilmentPage: React.FC = () => {
                 ) : (
                   dispatches.map(dsp => (
                     <tr key={dsp.id} className="hover:bg-slate-800/50 transition-colors">
-                      <td className="py-3.5 px-4 font-mono font-bold text-cyan-400 text-sm">{dsp.dispatchCode}</td>
-                      <td className="py-3.5 px-4 font-mono text-emerald-400 font-bold">{dsp.orderCode}</td>
+                      <td className="py-3.5 px-4 font-mono font-bold text-cyan-600 text-sm">{dsp.dispatchCode}</td>
+                      <td className="py-3.5 px-4 font-mono text-emerald-600 font-bold">{dsp.orderCode}</td>
                       <td className="py-3.5 px-4">
-                        <div className="font-semibold text-white">{dsp.customerName}</div>
+                        <div className="font-semibold text-slate-50">{dsp.customerName}</div>
                         <div className="text-slate-500 text-[11px] truncate max-w-xs">{dsp.shippingAddress}</div>
                       </td>
                       <td className="py-3.5 px-4">
                         <div>{dsp.transporterName}</div>
-                        <div className="text-cyan-400 font-mono text-[11px]">{dsp.trackingNumber}</div>
+                        <div className="text-cyan-600 font-mono text-[11px]">{dsp.trackingNumber}</div>
                       </td>
                       <td className="py-3.5 px-4 font-mono">{dsp.vehicleNumber}</td>
                       <td className="py-3.5 px-4 font-mono">{new Date(dsp.dispatchDate).toLocaleString('en-IN')}</td>
@@ -154,7 +154,7 @@ export const FulfilmentPage: React.FC = () => {
                             <CheckCircle2 className="w-3.5 h-3.5" /> Mark Delivered
                           </button>
                         ) : (
-                          <span className="text-xs text-teal-400 font-semibold flex items-center justify-end gap-1 font-mono">
+                          <span className="text-xs text-teal-600 font-semibold flex items-center justify-end gap-1 font-mono">
                             <CheckCircle2 className="w-3.5 h-3.5" /> Delivered at Site
                           </span>
                         )}
@@ -170,11 +170,11 @@ export const FulfilmentPage: React.FC = () => {
 
       {/* Tab 2: Order Execution */}
       {activeTab === 'execution' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden p-6 space-y-4">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-teal-400" />
+              <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-teal-600" />
                 Execution Task Checklists
               </h3>
               <p className="text-xs text-slate-400">Mark delivery confirmation, installation verification, and operational testing.</p>
@@ -185,17 +185,17 @@ export const FulfilmentPage: React.FC = () => {
             {executions.map(ex => {
               const so = salesOrders.find(s => s.id === ex.salesOrderId);
               return (
-                <div key={ex.id} className="p-4 rounded-xl bg-slate-850 border border-teal-900/40 space-y-3">
+                <div key={ex.id} className="p-4 rounded-xl bg-slate-850 border border-teal-200 space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-teal-400 font-mono text-sm">{ex.executionCode}</span>
-                      <span className="text-slate-400 text-xs">• Order: <strong className="text-white font-mono">{so?.orderCode}</strong></span>
+                      <span className="font-bold text-teal-600 font-mono text-sm">{ex.executionCode}</span>
+                      <span className="text-slate-400 text-xs">• Order: <strong className="text-slate-50 font-mono">{so?.orderCode}</strong></span>
                       <StatusBadge status={ex.status} size="sm" />
                     </div>
                     {so && (
                       <button
                         onClick={() => navigate(`/sales/orders/${so.id}`)}
-                        className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold"
+                        className="text-xs text-emerald-600 hover:text-emerald-700 font-semibold"
                       >
                         Open 360° Order Hub →
                       </button>

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DollarSign, Search, Plus, CheckCircle2, FileText, CreditCard, ArrowRight, Printer, BookOpen, Building2, User } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { api } from '../../services/api';
+import { api, downloadFile } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { SalesInvoice, Payment, Customer, CustomerLedgerResponse } from '../../types';
 import { StatusBadge } from '../../components/common/StatusBadge';
@@ -95,8 +95,8 @@ export const FinancePage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <DollarSign className="w-6 h-6 text-green-400" />
+          <h1 className="text-2xl font-bold text-slate-50 tracking-tight flex items-center gap-2">
+            <DollarSign className="w-6 h-6 text-green-600" />
             Finance, Invoices & Customer Ledgers
           </h1>
           <p className="text-xs text-slate-400 mt-1">
@@ -111,7 +111,7 @@ export const FinancePage: React.FC = () => {
           onClick={() => setActiveTab('invoices')}
           className={`px-4 py-2 rounded-t-xl text-xs font-semibold transition-all border-b-2 ${
             activeTab === 'invoices'
-              ? 'bg-slate-900 text-green-400 border-green-500'
+              ? 'bg-slate-900 text-green-600 border-green-500'
               : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-850'
           }`}
         >
@@ -121,7 +121,7 @@ export const FinancePage: React.FC = () => {
           onClick={() => setActiveTab('payments')}
           className={`px-4 py-2 rounded-t-xl text-xs font-semibold transition-all border-b-2 ${
             activeTab === 'payments'
-              ? 'bg-slate-900 text-green-400 border-green-500'
+              ? 'bg-slate-900 text-green-600 border-green-500'
               : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-850'
           }`}
         >
@@ -134,7 +134,7 @@ export const FinancePage: React.FC = () => {
           }}
           className={`px-4 py-2 rounded-t-xl text-xs font-semibold transition-all border-b-2 flex items-center gap-1.5 ${
             activeTab === 'ledger'
-              ? 'bg-slate-900 text-emerald-400 border-emerald-500 font-bold'
+              ? 'bg-slate-900 text-emerald-600 border-emerald-500 font-bold'
               : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-850'
           }`}
         >
@@ -144,7 +144,7 @@ export const FinancePage: React.FC = () => {
 
       {/* Tab 1: Invoices */}
       {activeTab === 'invoices' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="text-slate-400 uppercase tracking-wider border-b border-slate-800 bg-slate-950/60">
@@ -169,20 +169,27 @@ export const FinancePage: React.FC = () => {
                 ) : (
                   invoices.map(inv => (
                     <tr key={inv.id} className="hover:bg-slate-800/50 transition-colors">
-                      <td className="py-3.5 px-4 font-mono font-bold text-green-400 text-sm">{inv.invoiceCode}</td>
-                      <td className="py-3.5 px-4 font-semibold text-white">{inv.customerName}</td>
-                      <td className="py-3.5 px-4 font-mono text-emerald-400 font-bold">{inv.orderCode}</td>
+                      <td className="py-3.5 px-4 font-mono font-bold text-green-600 text-sm">{inv.invoiceCode}</td>
+                      <td className="py-3.5 px-4 font-semibold text-slate-50">{inv.customerName}</td>
+                      <td className="py-3.5 px-4 font-mono text-emerald-600 font-bold">{inv.orderCode}</td>
                       <td className="py-3.5 px-4 font-mono">{inv.invoiceDate}</td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-white text-sm">
-                        ₹{inv.grandTotal.toLocaleString()}
+                      <td className="py-3.5 px-4 font-mono font-bold text-slate-50 text-sm">
+                        ₹{inv.grandTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-rose-400">
-                        ₹{inv.balanceAmount.toLocaleString()}
+                      <td className="py-3.5 px-4 font-mono font-bold text-rose-600">
+                        ₹{inv.balanceAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                       </td>
                       <td className="py-3.5 px-4">
                         <StatusBadge status={inv.status} />
                       </td>
                       <td className="py-3.5 px-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => downloadFile(`/finance/invoices/${inv.id}/pdf`, `${inv.invoiceCode}.pdf`, true).catch(e => showToast('error', 'PDF failed', e.message))}
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs"
+                        >
+                          PDF
+                        </button>
                         {inv.balanceAmount > 0 && (
                           <button
                             onClick={() => {
@@ -195,6 +202,7 @@ export const FinancePage: React.FC = () => {
                             <DollarSign className="w-3.5 h-3.5" /> Record Payment
                           </button>
                         )}
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -207,7 +215,7 @@ export const FinancePage: React.FC = () => {
 
       {/* Tab 2: Payments */}
       {activeTab === 'payments' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="text-slate-400 uppercase tracking-wider border-b border-slate-800 bg-slate-950/60">
@@ -223,10 +231,10 @@ export const FinancePage: React.FC = () => {
               <tbody className="divide-y divide-slate-800 text-slate-300 font-mono">
                 {payments.map(pay => (
                   <tr key={pay.id} className="hover:bg-slate-800/50">
-                    <td className="py-3.5 px-4 font-bold text-green-400">{pay.paymentCode}</td>
-                    <td className="py-3.5 px-4 font-bold text-emerald-400 text-sm">₹{pay.amountPaid.toLocaleString()}</td>
-                    <td className="py-3.5 px-4 font-sans font-semibold text-white">{pay.paymentMode}</td>
-                    <td className="py-3.5 px-4 text-blue-400">{pay.transactionReference}</td>
+                    <td className="py-3.5 px-4 font-bold text-green-600">{pay.paymentCode}</td>
+                    <td className="py-3.5 px-4 font-bold text-emerald-600 text-sm">₹{pay.amountPaid.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+                    <td className="py-3.5 px-4 font-sans font-semibold text-slate-50">{pay.paymentMode}</td>
+                    <td className="py-3.5 px-4 text-blue-600">{pay.transactionReference}</td>
                     <td className="py-3.5 px-4 font-sans text-slate-400">{pay.bankAccount || 'HDFC Bank - 00921008899'}</td>
                     <td className="py-3.5 px-4 text-slate-400">{pay.paymentDate}</td>
                   </tr>
@@ -241,15 +249,15 @@ export const FinancePage: React.FC = () => {
       {activeTab === 'ledger' && (
         <div className="space-y-4">
           {/* Customer Selector Card */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between flex-wrap gap-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-3">
-              <Building2 className="w-5 h-5 text-emerald-400" />
+              <Building2 className="w-5 h-5 text-emerald-600" />
               <div>
                 <label className="text-xs text-slate-400 block font-semibold">Select Customer Account</label>
                 <select
                   value={selectedCustomerId}
                   onChange={e => handleCustomerChange(e.target.value)}
-                  className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white font-bold"
+                  className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-50 font-bold"
                 >
                   {customers.map(c => (
                     <option key={c.id} value={c.id}>{c.companyName} ({c.name} • {c.tier})</option>
@@ -272,31 +280,31 @@ export const FinancePage: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl">
                   <span className="text-xs text-slate-400 uppercase font-semibold">Total Invoiced (Debit)</span>
-                  <div className="text-2xl font-bold text-white font-mono mt-1">
-                    ₹{customerLedger.totalBilled.toLocaleString()}
+                  <div className="text-2xl font-bold text-slate-50 font-mono mt-1">
+                    ₹{customerLedger.totalBilled.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                   </div>
                 </div>
 
                 <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl">
                   <span className="text-xs text-slate-400 uppercase font-semibold">Total Payments (Credit)</span>
-                  <div className="text-2xl font-bold text-emerald-400 font-mono mt-1">
-                    ₹{customerLedger.totalPaid.toLocaleString()}
+                  <div className="text-2xl font-bold text-emerald-600 font-mono mt-1">
+                    ₹{customerLedger.totalPaid.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                   </div>
                 </div>
 
                 <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl">
                   <span className="text-xs text-slate-400 uppercase font-semibold">Net Outstanding Balance</span>
-                  <div className={`text-2xl font-bold font-mono mt-1 ${customerLedger.currentBalance > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
-                    ₹{customerLedger.currentBalance.toLocaleString()}
+                  <div className={`text-2xl font-bold font-mono mt-1 ${customerLedger.currentBalance > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                    ₹{customerLedger.currentBalance.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                   </div>
                 </div>
               </div>
 
               {/* Ledger Entries Table */}
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+              <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
                 <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-emerald-400" />
+                  <h3 className="text-sm font-bold text-slate-50 flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-emerald-600" />
                     Account Ledger Statement ({customerLedger.customer.companyName})
                   </h3>
                   <span className="text-xs text-slate-400">GSTIN: {customerLedger.customer.taxNumber}</span>
@@ -329,22 +337,22 @@ export const FinancePage: React.FC = () => {
                             <td className="py-3 px-4">
                               <span className={`px-2 py-0.5 rounded text-[10px] font-bold font-sans ${
                                 entry.type === 'INVOICE'
-                                  ? 'bg-blue-500/20 text-blue-300 border border-blue-500/40'
-                                  : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                  ? 'bg-blue-500/20 text-blue-700 border border-blue-500/40'
+                                  : 'bg-emerald-500/20 text-emerald-700 border border-emerald-500/40'
                               }`}>
                                 {entry.type}
                               </span>
                             </td>
-                            <td className="py-3 px-4 font-bold text-white">{entry.documentCode}</td>
+                            <td className="py-3 px-4 font-bold text-slate-50">{entry.documentCode}</td>
                             <td className="py-3 px-4 font-sans text-slate-300">{entry.description}</td>
-                            <td className="py-3 px-4 text-right font-bold text-white">
-                              {entry.debit > 0 ? `₹${entry.debit.toLocaleString()}` : '-'}
+                            <td className="py-3 px-4 text-right font-bold text-slate-50">
+                              {entry.debit > 0 ? `₹${entry.debit.toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : '-'}
                             </td>
-                            <td className="py-3 px-4 text-right font-bold text-emerald-400">
-                              {entry.credit > 0 ? `₹${entry.credit.toLocaleString()}` : '-'}
+                            <td className="py-3 px-4 text-right font-bold text-emerald-600">
+                              {entry.credit > 0 ? `₹${entry.credit.toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : '-'}
                             </td>
-                            <td className="py-3 px-4 text-right font-bold text-amber-400">
-                              ₹{entry.balance.toLocaleString()}
+                            <td className="py-3 px-4 text-right font-bold text-amber-600">
+                              ₹{entry.balance.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                             </td>
                           </tr>
                         ))
@@ -366,10 +374,10 @@ export const FinancePage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-slate-900 border border-green-500/50 w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-4"
+              className="bg-slate-900 border border-green-500/50 w-full max-w-md rounded-xl shadow-sm p-6 space-y-4"
             >
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <DollarSign className="w-5 h-5 text-green-400" />
+              <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                <DollarSign className="w-5 h-5 text-green-600" />
                 Record Payment for {selectedInvoiceForPayment.invoiceCode}
               </h3>
 
@@ -381,7 +389,7 @@ export const FinancePage: React.FC = () => {
                     required
                     value={paymentAmount}
                     onChange={e => setPaymentAmount(Number(e.target.value))}
-                    className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-emerald-400 font-bold font-mono"
+                    className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 text-sm text-emerald-600 font-bold font-mono"
                   />
                 </div>
 
@@ -391,7 +399,7 @@ export const FinancePage: React.FC = () => {
                     <select
                       value={paymentMode}
                       onChange={e => setPaymentMode(e.target.value as any)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-white"
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-50"
                     >
                       <option value="NEFT">NEFT / RTGS Wire</option>
                       <option value="UPI">UPI / Digital</option>
@@ -407,7 +415,7 @@ export const FinancePage: React.FC = () => {
                       required
                       value={txnRef}
                       onChange={e => setTxnRef(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-white font-mono"
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-50 font-mono"
                     />
                   </div>
                 </div>
@@ -422,7 +430,7 @@ export const FinancePage: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-green-600 hover:bg-green-500 text-white text-xs font-bold shadow-lg shadow-green-600/30"
+                    className="px-5 py-2 rounded-xl bg-green-600 hover:bg-green-500 text-white text-xs font-bold shadow-sm"
                   >
                     Confirm Settlement
                   </button>
