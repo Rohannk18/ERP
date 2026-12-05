@@ -30,6 +30,9 @@ export const Navbar: React.FC = () => {
     { role: 'PURCHASE_MGR', title: 'Purchase Manager', desc: 'Indents, Consolidation & POs' },
     { role: 'FINANCE', title: 'Finance / Accounts', desc: 'Invoices & Payment Receipts' },
     { role: 'APPROVER', title: 'Approver Committee', desc: 'Dynamic Multi-tier Authorizations' },
+    { role: 'PRODUCTION_MGR', title: 'Production Manager', desc: 'BOMs & Work Orders' },
+    { role: 'SERVICE_MGR', title: 'Service Manager', desc: 'Tickets & AMC Contracts' },
+    { role: 'HR_MGR', title: 'HR Manager', desc: 'Employees, Leave & Payroll' },
   ];
 
   return (

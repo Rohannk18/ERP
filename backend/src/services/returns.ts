@@ -161,7 +161,7 @@ export async function createCreditNote(
       status: balanceAmount <= 0.01 ? (invoice.paidAmount > 0 ? 'PAID' : 'CREDITED') : invoice.status,
     },
   });
-  await refreshOrderPayment(db, invoice.salesOrderId);
+  if (invoice.salesOrderId) await refreshOrderPayment(db, invoice.salesOrderId);
 
   await logActivity(db, {
     entityType: 'CREDIT_NOTE',

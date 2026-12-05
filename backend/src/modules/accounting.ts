@@ -209,7 +209,7 @@ accountingRouter.get('/gst/gstr1', gl, ah(async (req, res) => {
     });
   const hsnMap = new Map<string, { hsn: string; quantity: number; taxable: number; tax: number }>();
   for (const i of inv) for (const it of i.items) {
-    const code = hsn.get(it.productId) ?? 'NA';
+    const code = it.productId ? hsn.get(it.productId) ?? 'NA' : it.sku;
     const h = hsnMap.get(`${code}|${it.taxRate}`) ?? { hsn: code, rate: it.taxRate, quantity: 0, taxable: 0, tax: 0 } as any;
     h.quantity += it.quantity;
     h.taxable = round2(h.taxable + it.quantity * it.unitPrice);

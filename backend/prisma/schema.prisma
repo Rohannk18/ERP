@@ -505,7 +505,10 @@ model OrderExecution {
 model SalesInvoice {
   id            String             @id @default(cuid())
   invoiceCode   String             @unique
-  salesOrderId  String
+  /// null for service / AMC invoices
+  salesOrderId  String?
+  source        String             @default("ORDER")
+  sourceId      String?
   orderCode     String?
   customerId    String
   customerName  String?
@@ -822,4 +825,216 @@ model VendorPayment {
   createdByUserId      String
   createdAt            DateTime @default(now())
   @@index([vendorId])
+}
+
+
+// ───────────────────────────── Phase 4: Production ─────────────────────────────
+
+model BillOfMaterials {
+  id          String    @id @default(cuid())
+  bomCode     String    @unique
+  productId   String
+  productName String
+  version     Int       @default(1)
+  outputQty   Int       @default(1)
+  isActive    Boolean   @default(true)
+  notes       String    @default("")
+  items       BomItem[]
+  createdAt   DateTime  @default(now())
+  @@index([productId])
+}
+
+model BomItem {
+  id                 String          @id @default(cuid())
+  bomId              String
+  bom                BillOfMaterials @relation(fields: [bomId], references: [id], onDelete: Cascade)
+  componentProductId String
+  componentName      String
+  sku                String
+  quantity           Float
+  scrapPct           Float           @default(0)
+}
+
+model WorkOrder {
+  id              String              @id @default(cuid())
+  woCode          String              @unique
+  productId       String
+  productName     String
+  bomId           String
+  bomCode         String
+  quantity        Int
+  producedQty     Int                 @default(0)
+  rejectedQty     Int                 @default(0)
+  warehouseId     String
+  warehouseName   String?
+  salesOrderId    String?
+  orderCode       String?
+  status          String              @default("PLANNED")
+  stage           String              @default("PLANNING")
+  priority        String              @default("NORMAL")
+  plannedStart    String
+  plannedEnd      String
+  actualStart     String?
+  actualEnd       String?
+  notes           String              @default("")
+  createdByUserId String
+  materials       WorkOrderMaterial[]
+  createdAt       DateTime            @default(now())
+}
+
+model WorkOrderMaterial {
+  id          String    @id @default(cuid())
+  workOrderId String
+  workOrder   WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  productId   String
+  productName String
+  sku         String
+  requiredQty Int
+  issuedQty   Int       @default(0)
+  returnedQty Int       @default(0)
+}
+
+// ───────────────────────────── Phase 4: Service ─────────────────────────────
+
+model ServiceTicket {
+  id               String    @id @default(cuid())
+  ticketCode       String    @unique
+  customerId       String
+  customerName     String?
+  productId        String?
+  productName      String?
+  serialNumber     String    @default("")
+  issueType        String
+  description      String
+  priority         String    @default("MEDIUM")
+  status           String    @default("OPEN")
+  channel          String    @default("PHONE")
+  assignedToUserId String?
+  assignedToName   String?
+  amcContractId    String?
+  amcCode          String?
+  slaDueAt         DateTime
+  resolution       String    @default("")
+  serviceCharge    Float     @default(0)
+  salesInvoiceId   String?
+  resolvedAt       DateTime?
+  closedAt         DateTime?
+  createdByUserId  String
+  createdAt        DateTime  @default(now())
+}
+
+model AmcContract {
+  id               String   @id @default(cuid())
+  amcCode          String   @unique
+  customerId       String
+  customerName     String?
+  coverage         String
+  assets           String   @default("")
+  startDate        String
+  endDate          String
+  contractValue    Float
+  taxRate          Float    @default(18)
+  billingFrequency String   @default("YEARLY")
+  visitsPerYear    Int      @default(4)
+  nextBillingDate  String?
+  billedAmount     Float    @default(0)
+  status           String   @default("ACTIVE")
+  createdByUserId  String
+  createdAt        DateTime @default(now())
+}
+
+// ───────────────────────────── Phase 4: HR & Payroll ─────────────────────────────
+
+model Employee {
+  id             String   @id @default(cuid())
+  employeeCode   String   @unique
+  name           String
+  email          String   @default("")
+  phone          String   @default("")
+  department     String   @default("")
+  designation    String   @default("")
+  dateOfJoining  String
+  dateOfLeaving  String?
+  status         String   @default("ACTIVE")
+  pan            String   @default("")
+  uan            String   @default("")
+  esiNumber      String   @default("")
+  bankAccount    String   @default("")
+  ifsc           String   @default("")
+  basic          Float
+  hra            Float    @default(0)
+  allowances     Float    @default(0)
+  pfApplicable   Boolean  @default(true)
+  esiApplicable  Boolean  @default(true)
+  professionalTax Float   @default(200)
+  monthlyTds     Float    @default(0)
+  userId         String?
+  createdAt      DateTime @default(now())
+}
+
+model Attendance {
+  id         String  @id @default(cuid())
+  employeeId String
+  date       String
+  status     String
+  checkIn    String?
+  checkOut   String?
+  notes      String  @default("")
+  @@unique([employeeId, date])
+}
+
+model LeaveRequest {
+  id               String   @id @default(cuid())
+  employeeId       String
+  employeeName     String?
+  leaveType        String
+  fromDate         String
+  toDate           String
+  days             Float
+  reason           String   @default("")
+  status           String   @default("PENDING")
+  actionedByUserId String?
+  actionNote       String   @default("")
+  createdAt        DateTime @default(now())
+}
+
+model PayrollRun {
+  id              String    @id @default(cuid())
+  runCode         String    @unique
+  month           String    @unique
+  status          String    @default("DRAFT")
+  totalGross      Float     @default(0)
+  totalDeductions Float     @default(0)
+  totalNet        Float     @default(0)
+  employerCost    Float     @default(0)
+  journalEntryId  String?
+  paidOn          String?
+  createdByUserId String
+  approvedByUserId String?
+  payslips        Payslip[]
+  createdAt       DateTime  @default(now())
+}
+
+model Payslip {
+  id           String     @id @default(cuid())
+  payrollRunId String
+  payrollRun   PayrollRun @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  employeeId   String
+  employeeCode String
+  employeeName String
+  daysInMonth  Int
+  paidDays     Float
+  lopDays      Float
+  basic        Float
+  hra          Float
+  allowances   Float
+  gross        Float
+  pfEmployee   Float
+  esiEmployee  Float
+  professionalTax Float
+  tds          Float
+  totalDeductions Float
+  netPay       Float
+  pfEmployer   Float
+  esiEmployer  Float
 }

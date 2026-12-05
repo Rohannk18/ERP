@@ -1,6 +1,23 @@
 # Quantum ERP
 
-Sales, inventory, procurement, fulfilment and finance ERP.
+Sales, inventory, procurement, production, service, finance, GST and HR/payroll ERP.
+
+## Modules
+
+| Area | What it does |
+| --- | --- |
+| Sales | Leads, enquiries, quotations with versions and discount approval, sales orders, credit-limit control (hard/soft) |
+| Inventory | Multi-warehouse stock, allocation, transfers with approval, stock counts/adjustments, movement history |
+| Procurement | Auto and manual purchase indents, consolidated POs with approval, GRN with rejection, debit notes |
+| Fulfilment | Dispatch from the allocated warehouse, delivery, execution tracking |
+| Production | Versioned bills of materials with scrap %, work orders (make-to-stock or for a sales order), material issue, stage board, output booking, unused material return, auto indent for shortages |
+| Service | Tickets with priority SLA, engineer assignment and history; AMC contracts with instalment billing; chargeable visits invoiced on close |
+| Finance | Sales invoices, receipts, credit notes, receivables ageing; vendor bills with 3-way match (PO vs GRN vs bill), vendor payments, payables ageing |
+| Accounting | Chart of accounts, automatic double-entry postings, manual journal vouchers with cost centres, day book, trial balance, P&L, balance sheet |
+| GST | GSTR-1 (B2B, B2C, credit notes, HSN summary) and GSTR-3B summary; CGST/SGST vs IGST from GSTINs |
+| HR & payroll | Employees, daily attendance, leave with balances (CL/SL/EL/LOP), monthly payroll with PF, ESI, PT, TDS, payslip PDFs, maker-checker approval, salary journal |
+| Forecasting | Product demand (weighted moving average) with reorder suggestions; revenue trend and weighted pipeline |
+| Documents | PDF quotation, invoice, credit note, payslip; email of quotes and invoices; Excel exports |
 
 - **Frontend:** React 19 + Vite + Tailwind (`frontend/`)
 - **Backend:** Node + Express + TypeScript, Prisma ORM (`backend/`)
@@ -34,6 +51,22 @@ before running setup).
 | Purchase Manager | neha.purchase@erp.local |
 | Finance | ananya.finance@erp.local |
 | Approver | david.approver@erp.local |
+| Production Manager | kiran.production@erp.local |
+| Service Manager | meera.service@erp.local |
+| HR Manager | arjun.hr@erp.local |
+
+## Updating an existing install
+
+After pulling new code, run in `backend/`:
+
+```powershell
+npm install
+npx prisma migrate deploy   # applies new tables, keeps your data
+npm run db:seed             # adds new system accounts and the new role users; does not touch existing data
+```
+
+Set your company name, address and GSTIN in `backend/.env` (`COMPANY_*`) so PDFs and the
+GST split (CGST+SGST vs IGST) are correct. Fill `SMTP_*` to send quotes and invoices by email.
 
 ## Run it
 

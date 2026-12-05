@@ -175,7 +175,7 @@ export async function recordInvoicePayment(
     data: { paidAmount, balanceAmount, status: balanceAmount <= 0 ? 'PAID' : 'PARTIALLY_PAID' },
     include: { items: true },
   });
-  const order = await refreshOrderPayment(db, invoice.salesOrderId);
+  const order = invoice.salesOrderId ? await refreshOrderPayment(db, invoice.salesOrderId) : null;
   await logActivity(db, {
     entityType: 'PAYMENT',
     entityId: payment.id,
@@ -291,4 +291,52 @@ export async function customerLedger(db: Db, customerId: string) {
   const totalBilled = round2(rows.reduce((s, r) => s + r.debit, 0));
   const totalPaid = round2(rows.reduce((s, r) => s + r.credit, 0));
   return { customer, totalBilled, totalPaid, currentBalance: running, entries: rows.reverse() };
+}
+
+/** Invoice for services (AMC billing, chargeable service visits): no sales order, income goes to SERVICE_INCOME. */
+export async function createServiceInvoice(
+  db: Db,
+  p: { customerId: string; source: 'AMC' | 'SERVICE_TICKET'; sourceId: string; description: string; amount: number; taxRate: number; sacCode?: string; userId: string },
+) {
+  const customer = await db.customer.findUnique({ where: { id: p.customerId } });
+  if (!customer) throw notFound('Customer');
+  if (p.amount <= 0) throw badRequest('Amount must be greater than zero');
+  const creditDays = customer.creditDays || 30;
+  const subtotal = round2(p.amount);
+  const taxTotal = round2((subtotal * p.taxRate) / 100);
+  const grandTotal = round2(subtotal + taxTotal);
+  const invoiceCode = await nextCode(db, 'INV');
+  const invoice = await db.salesInvoice.create({
+    data: {
+      invoiceCode,
+      source: p.source,
+      sourceId: p.sourceId,
+      customerId: customer.id,
+      customerName: customer.companyName,
+      invoiceDate: today(),
+      dueDate: addDays(creditDays),
+      subtotal,
+      taxTotal,
+      grandTotal,
+      balanceAmount: grandTotal,
+      paymentTerms: `${creditDays} Days Net`,
+      items: { create: [{ productId: '', productName: p.description, sku: p.sacCode ?? '998719', description: p.description, quantity: 1, unitPrice: subtotal, taxRate: p.taxRate, taxAmount: taxTotal, lineTotal: grandTotal }] },
+    },
+    include: { items: true },
+  });
+  await postJournal(db, {
+    voucherType: 'SALES_INVOICE',
+    referenceType: 'INVOICE',
+    referenceId: invoice.id,
+    narration: `Service invoice ${invoiceCode} to ${customer.companyName}: ${p.description}`,
+    userId: p.userId,
+    lines: [
+      { account: 'AR', debit: grandTotal, partyType: 'CUSTOMER', partyId: customer.id },
+      { account: 'SERVICE_INCOME', credit: subtotal },
+      { account: 'GST_OUTPUT', credit: taxTotal },
+    ],
+  });
+  await logActivity(db, { entityType: 'INVOICE', entityId: invoice.id, userId: p.userId, action: 'INVOICE_GENERATED', newValues: { invoiceCode, grandTotal, source: p.source }, notes: `Service invoice ${invoiceCode} (${inr(grandTotal)})` });
+  await notifyRole(db, 'FINANCE', `Service invoice issued: ${invoiceCode}`, `${customer.companyName}: ${inr(grandTotal)}`, '/finance');
+  return invoice;
 }

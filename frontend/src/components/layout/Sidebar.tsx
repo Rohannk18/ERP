@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useApp } from '../../context/AppContext';
 import {
   LayoutDashboard,
   Users,
@@ -16,11 +17,12 @@ import {
   ChevronRight,
   Sparkles,
   ArrowLeftRight,
-  Undo2, Receipt, BookOpen, Landmark,
+  Undo2, Receipt, BookOpen, Landmark, Factory, Wrench, UserCog, TrendingUp,
 } from 'lucide-react';
 
 export const Sidebar: React.FC = () => {
-  const navSections = [
+  const { can, isDemoMode } = useApp();
+  const navSections: { title: string; items: { to: string; label: string; icon: React.ElementType; badge?: string; perm?: string }[] }[] = [
     {
       title: 'Sales Pipeline',
       items: [
@@ -39,6 +41,15 @@ export const Sidebar: React.FC = () => {
         { to: '/inventory/operations', label: 'Transfers & Stock Counts', icon: ArrowLeftRight },
         { to: '/procurement', label: 'Procurement & GRN', icon: Layers },
         { to: '/fulfilment', label: 'Dispatch & Execution', icon: Truck },
+        { to: '/production', label: 'Production & BOM', icon: Factory, perm: 'production:read' },
+        { to: '/forecast', label: 'Demand Forecast', icon: TrendingUp },
+      ],
+    },
+    {
+      title: 'Service & People',
+      items: [
+        { to: '/service', label: 'Service Desk & AMC', icon: Wrench, perm: 'service:read' },
+        { to: '/hr', label: 'HR, Leave & Payroll', icon: UserCog, perm: 'hr:read' },
       ],
     },
     {
@@ -47,8 +58,8 @@ export const Sidebar: React.FC = () => {
         { to: '/finance', label: 'Invoices & Payments', icon: DollarSign },
         { to: '/payables', label: 'Payables & Vendor Bills', icon: Receipt },
         { to: '/returns', label: 'Returns & Credit Notes', icon: Undo2 },
-        { to: '/accounting', label: 'Accounting & Books', icon: BookOpen },
-        { to: '/gst', label: 'GST Returns', icon: Landmark },
+        { to: '/accounting', label: 'Accounting & Books', icon: BookOpen, perm: 'accounts:read' },
+        { to: '/gst', label: 'GST Returns', icon: Landmark, perm: 'accounts:read' },
         { to: '/approvals', label: 'Approvals Inbox', icon: CheckSquare },
         { to: '/reports', label: 'Analytics & Reports', icon: BarChart3 },
         { to: '/settings', label: 'System Automation', icon: Settings },
@@ -77,7 +88,7 @@ export const Sidebar: React.FC = () => {
               {sec.title}
             </div>
             <div className="space-y-0.5 mt-1">
-              {sec.items.map((item, idx) => {
+              {sec.items.filter(item => !item.perm || isDemoMode || can(item.perm)).map((item, idx) => {
                 const Icon = item.icon;
                 return (
                   <NavLink

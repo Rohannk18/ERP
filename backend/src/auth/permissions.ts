@@ -11,6 +11,9 @@ export const ROLES = [
   'PURCHASE_MGR',
   'FINANCE',
   'APPROVER',
+  'PRODUCTION_MGR',
+  'SERVICE_MGR',
+  'HR_MGR',
 ] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -31,6 +34,12 @@ export const PERMISSIONS = [
   'approvals:action',
   'reports:read',
   'accounts:read',
+  'production:read',
+  'production:write',
+  'service:read',
+  'service:write',
+  'hr:read',
+  'hr:write',
   'settings:write',
   'users:manage',
 ] as const;
@@ -44,17 +53,22 @@ const READ_ALL: Permission[] = [
   'fulfilment:read',
   'finance:read',
   'reports:read',
+  'production:read',
+  'service:read',
 ];
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   SUPER_ADMIN: [...PERMISSIONS],
-  SALES_EXEC: [...READ_ALL, 'sales:write'],
-  SALES_MGR: [...READ_ALL, 'sales:write', 'sales:approve', 'masters:write', 'approvals:action'],
-  INVENTORY_MGR: [...READ_ALL, 'inventory:write', 'masters:write'],
+  SALES_EXEC: [...READ_ALL, 'sales:write', 'service:write'],
+  SALES_MGR: [...READ_ALL, 'sales:write', 'sales:approve', 'masters:write', 'approvals:action', 'service:write'],
+  INVENTORY_MGR: [...READ_ALL, 'inventory:write', 'masters:write', 'production:write'],
   WAREHOUSE_MGR: [...READ_ALL, 'inventory:write', 'fulfilment:write', 'procurement:write'],
   PURCHASE_MGR: [...READ_ALL, 'procurement:write', 'masters:write'],
-  FINANCE: [...READ_ALL, 'finance:write', 'accounts:read'],
+  FINANCE: [...READ_ALL, 'finance:write', 'accounts:read', 'hr:read'],
   APPROVER: [...READ_ALL, 'approvals:action', 'sales:approve', 'accounts:read'],
+  PRODUCTION_MGR: [...READ_ALL, 'production:write', 'inventory:write', 'procurement:write'],
+  SERVICE_MGR: [...READ_ALL, 'service:write', 'masters:write'],
+  HR_MGR: [...READ_ALL, 'hr:read', 'hr:write'],
 };
 
 export function permissionsFor(role: string): Permission[] {

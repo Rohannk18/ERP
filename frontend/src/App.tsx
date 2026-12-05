@@ -27,6 +27,10 @@ import { ReturnsPage } from './pages/Returns/ReturnsPage';
 import { PayablesPage } from './pages/Payables/PayablesPage';
 import { AccountingPage } from './pages/Accounting/AccountingPage';
 import { GstPage } from './pages/Gst/GstPage';
+import { ProductionPage } from './pages/Production/ProductionPage';
+import { ServicePage } from './pages/Service/ServicePage';
+import { HrPage } from './pages/HR/HrPage';
+import { ForecastPage } from './pages/Forecast/ForecastPage';
 
 function Shell() {
   const { authReady, isAuthenticated } = useApp();
@@ -77,6 +81,10 @@ function Shell() {
                 <Route path="/payables" element={<PayablesPage />} />
                 <Route path="/accounting" element={<AccountingPage />} />
                 <Route path="/gst" element={<GstPage />} />
+                <Route path="/production" element={<ProductionPage />} />
+                <Route path="/service" element={<ServicePage />} />
+                <Route path="/hr" element={<HrPage />} />
+                <Route path="/forecast" element={<ForecastPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>

@@ -31,10 +31,31 @@ function pick<T extends object>(obj: any, keys: (keyof T)[]): Partial<T> {
   return out;
 }
 
+/** Idempotent additions for newer modules; safe to run on an existing database. */
+async function upgradeExisting() {
+  await ensureSystemAccounts(prisma as any);
+  if (!(await prisma.costCentre.count())) {
+    await prisma.costCentre.createMany({ data: [{ code: 'HO', name: 'Head Office' }, { code: 'SALES', name: 'Sales & Marketing' }, { code: 'OPS', name: 'Operations' }] });
+  }
+  const hash = await bcrypt.hash(PASSWORD, 10);
+  const extra = [
+    { name: 'Kiran Patil', email: 'kiran.production@erp.local', role: 'PRODUCTION_MGR', department: 'Production' },
+    { name: 'Meera Iyer', email: 'meera.service@erp.local', role: 'SERVICE_MGR', department: 'Service' },
+    { name: 'Arjun Mehta', email: 'arjun.hr@erp.local', role: 'HR_MGR', department: 'Human Resources' },
+  ];
+  for (const u of extra) {
+    if (!(await prisma.user.findUnique({ where: { email: u.email } }))) {
+      await prisma.user.create({ data: { ...u, passwordHash: hash } });
+      console.log(`   added ${u.role} user ${u.email}`);
+    }
+  }
+}
+
 async function main() {
   const existing = await prisma.user.count();
   if (existing > 0 && process.env.FORCE_SEED !== '1') {
-    console.log(`Database already has ${existing} users; skipping seed (set FORCE_SEED=1 to override).`);
+    console.log(`Database already has ${existing} users; skipping the data import (set FORCE_SEED=1 to override).`);
+    await upgradeExisting();
     return;
   }
 
@@ -300,8 +321,7 @@ async function main() {
     }
   }, { timeout: 120_000 });
 
-  await ensureSystemAccounts(prisma as any);
-  await prisma.costCentre.createMany({ data: [{ code: 'HO', name: 'Head Office' }, { code: 'SALES', name: 'Sales & Marketing' }, { code: 'OPS', name: 'Operations' }] });
+  await upgradeExisting();
 
   const users = await prisma.user.findMany({ select: { email: true, role: true } });
   console.log(`✅ Imported. Sign in with any of these users and the password "${PASSWORD}":`);

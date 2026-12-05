@@ -22,6 +22,9 @@ export const USERS = {
   purchase: 'neha.purchase@erp.local',
   finance: 'ananya.finance@erp.local',
   approver: 'david.approver@erp.local',
+  production: 'kiran.production@erp.local',
+  service: 'meera.service@erp.local',
+  hr: 'arjun.hr@erp.local',
 };
 
 export function as(email: string) {
