@@ -6,11 +6,16 @@ import { useApp } from '../../context/AppContext';
 export const ReportsPage: React.FC = () => {
   const { globalRefreshTrigger } = useApp();
   const [kpis, setKpis] = useState<any>(null);
+  const [perf, setPerf] = useState<Awaited<ReturnType<typeof api.getPerformance>> | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.getDashboardKPIs().then(setKpis).finally(() => setLoading(false));
+    Promise.all([api.getDashboardKPIs().then(setKpis), api.getPerformance().then(setPerf)])
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, [globalRefreshTrigger]);
+
+  const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${v.toFixed(1)}%`);
 
   if (loading || !kpis) {
     return (
@@ -38,8 +43,8 @@ export const ReportsPage: React.FC = () => {
             <span className="text-xs font-semibold text-slate-400 uppercase">Sales Pipeline Conversion</span>
             <TrendingUp className="w-5 h-5 text-blue-400" />
           </div>
-          <div className="text-3xl font-bold text-white font-mono">78.4%</div>
-          <p className="text-xs text-slate-400">Lead → Enquiry → Quotation → Accepted Order conversion rate.</p>
+          <div className="text-3xl font-bold text-white font-mono">{pct(perf?.leadConversionRate)}</div>
+          <p className="text-xs text-slate-400">Leads converted to enquiries. Quote win rate: {pct(perf?.quoteWinRate)}.</p>
         </div>
 
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-3">
@@ -47,8 +52,8 @@ export const ReportsPage: React.FC = () => {
             <span className="text-xs font-semibold text-slate-400 uppercase">Average Order Fulfilment Cycle</span>
             <Clock className="w-5 h-5 text-amber-400" />
           </div>
-          <div className="text-3xl font-bold text-white font-mono">3.2 Days</div>
-          <p className="text-xs text-slate-400">Time from Sales Order approval to warehouse dispatch.</p>
+          <div className="text-3xl font-bold text-white font-mono">{perf?.avgFulfilmentDays == null ? '—' : `${perf.avgFulfilmentDays.toFixed(1)} Days`}</div>
+          <p className="text-xs text-slate-400">Average time from sales order to first dispatch ({perf?.sample?.ordersShipped ?? 0} orders).</p>
         </div>
 
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-3">
@@ -56,8 +61,8 @@ export const ReportsPage: React.FC = () => {
             <span className="text-xs font-semibold text-slate-400 uppercase">Vendor On-Time Delivery</span>
             <Award className="w-5 h-5 text-emerald-400" />
           </div>
-          <div className="text-3xl font-bold text-white font-mono">94.8%</div>
-          <p className="text-xs text-slate-400">Goods receipts matching promise date across top suppliers.</p>
+          <div className="text-3xl font-bold text-white font-mono">{pct(perf?.vendorOnTimeRate)}</div>
+          <p className="text-xs text-slate-400">Purchase orders received on or before the promised date ({perf?.sample?.posReceived ?? 0} POs).</p>
         </div>
       </div>
     </div>

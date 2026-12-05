@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AppProvider } from './context/AppContext';
+import { AppProvider, useApp } from './context/AppContext';
+import { LoginPage } from './pages/Auth/LoginPage';
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { ToastContainer } from './components/common/ToastContainer';
@@ -22,9 +23,24 @@ import { ApprovalsPage } from './pages/Approvals/ApprovalsPage';
 import { ReportsPage } from './pages/Reports/ReportsPage';
 import { SettingsPage } from './pages/Settings/SettingsPage';
 
-export function App() {
+function Shell() {
+  const { authReady, isAuthenticated } = useApp();
+  if (!authReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-950">
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-emerald-500" />
+      </div>
+    );
+  }
+  if (!isAuthenticated) {
+    return (
+      <>
+        <LoginPage />
+        <ToastContainer />
+      </>
+    );
+  }
   return (
-    <AppProvider>
       <BrowserRouter>
         <div className="flex min-h-screen bg-slate-950 text-slate-100 font-sans">
           {/* Collapsible Persistent Sidebar */}
@@ -61,6 +77,13 @@ export function App() {
           <CommandPalette />
         </div>
       </BrowserRouter>
+  );
+}
+
+export function App() {
+  return (
+    <AppProvider>
+      <Shell />
     </AppProvider>
   );
 }

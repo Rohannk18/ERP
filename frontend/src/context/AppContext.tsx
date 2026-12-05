@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { User, UserRole, NotificationItem, SystemSettings } from '../types';
-import { api } from '../services/api';
+import { api, authToken, DEMO_MODE } from '../services/api';
 
 export interface Toast {
   id: string;
@@ -10,9 +10,19 @@ export interface Toast {
 }
 
 export interface AppContextType {
+  /** True once we know whether a saved session is valid. */
+  authReady: boolean;
+  isAuthenticated: boolean;
+  permissions: string[];
+  can: (permission: string) => boolean;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => void;
+  isDemoMode: boolean;
+
   currentUser: User;
   users: User[];
   setCurrentUser: (user: User) => void;
+  /** Demo mode only: switch persona. Real sessions sign in as a user instead. */
   switchRole: (role: UserRole) => void;
   notifications: NotificationItem[];
   unreadNotificationCount: number;
@@ -29,74 +39,35 @@ export interface AppContextType {
   triggerGlobalRefresh: () => void;
 }
 
-const defaultUser: User = {
-  id: 'usr-1',
-  name: 'Alex Harrison',
-  email: 'alex.admin@erp.local',
-  role: 'SUPER_ADMIN',
-  department: 'Executive',
-};
+const anonymous: User = { id: '', name: '', email: '', role: 'SALES_EXEC', department: '' };
 
-const defaultContextValue: AppContextType = {
-  currentUser: defaultUser,
-  users: [defaultUser],
-  setCurrentUser: () => {},
-  switchRole: () => {},
-  notifications: [],
-  unreadNotificationCount: 0,
-  markNotificationRead: async () => {},
-  refreshNotifications: async () => {},
-  settings: null,
-  refreshSettings: async () => {},
-  toasts: [],
-  showToast: () => {},
-  removeToast: () => {},
-  isCommandPaletteOpen: false,
-  setCommandPaletteOpen: () => {},
-  globalRefreshTrigger: 0,
-  triggerGlobalRefresh: () => {},
-};
-
-export const AppContext = createContext<AppContextType>(defaultContextValue);
+export const AppContext = createContext<AppContextType>(null as unknown as AppContextType);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [authReady, setAuthReady] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User>(anonymous);
+  const [permissions, setPermissions] = useState<string[]>([]);
   const [users, setUsers] = useState<User[]>([]);
-  const [currentUser, setCurrentUser] = useState<User>(defaultUser);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [settings, setSettings] = useState<SystemSettings | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [isCommandPaletteOpen, setCommandPaletteOpen] = useState<boolean>(false);
   const [globalRefreshTrigger, setGlobalRefreshTrigger] = useState<number>(0);
 
-  const triggerGlobalRefresh = () => {
-    setGlobalRefreshTrigger(prev => prev + 1);
-  };
+  const isAuthenticated = !!currentUser.id;
 
-  useEffect(() => {
-    // Load initial users & settings
-    api.getUsers().then(data => {
-      setUsers(data);
-      if (data.length > 0) setCurrentUser(data[0]);
-    }).catch(console.error);
+  const removeToast = useCallback((id: string) => setToasts(prev => prev.filter(t => t.id !== id)), []);
+  const showToast = useCallback((type: Toast['type'], title: string, message: string) => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts(prev => [...prev, { id, type, title, message }]);
+    setTimeout(() => removeToast(id), 4500);
+  }, [removeToast]);
 
-    api.getSettings().then(setSettings).catch(console.error);
-    refreshNotifications();
-
-    // Keyboard shortcut for Command Palette Ctrl+K / Cmd+K
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-        e.preventDefault();
-        setCommandPaletteOpen(prev => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  const triggerGlobalRefresh = () => setGlobalRefreshTrigger(prev => prev + 1);
 
   const refreshNotifications = async () => {
     try {
-      const data = await api.getNotifications();
-      setNotifications(data);
+      setNotifications(await api.getNotifications());
     } catch (e) {
       console.error('Failed to load notifications', e);
     }
@@ -104,54 +75,121 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const refreshSettings = async () => {
     try {
-      const data = await api.getSettings();
-      setSettings(data);
+      setSettings(await api.getSettings());
     } catch (e) {
       console.error('Failed to load settings', e);
     }
   };
 
+  const loadSessionData = async () => {
+    await Promise.all([
+      api.getUsers().then(setUsers).catch(console.error),
+      refreshSettings(),
+      refreshNotifications(),
+    ]);
+  };
+
+  const logout = useCallback(() => {
+    authToken.clear();
+    setCurrentUser(anonymous);
+    setPermissions([]);
+    setNotifications([]);
+  }, []);
+
+  const login = async (email: string, password: string) => {
+    const res = await api.login(email, password);
+    authToken.set(res.token);
+    setCurrentUser(res.user);
+    setPermissions(res.permissions);
+    await loadSessionData();
+  };
+
+  // Restore a saved session on startup.
+  useEffect(() => {
+    (async () => {
+      if (DEMO_MODE) {
+        const list = await api.getUsers();
+        setUsers(list);
+        setCurrentUser(list[0]);
+        setPermissions(['*']);
+        await loadSessionData();
+      } else if (authToken.get()) {
+        try {
+          const me = await api.me();
+          setCurrentUser(me.user);
+          setPermissions(me.permissions);
+          await loadSessionData();
+        } catch {
+          authToken.clear();
+        }
+      }
+      setAuthReady(true);
+    })();
+
+    const onUnauthorized = () => {
+      logout();
+      showToast('warning', 'Signed out', 'Your session expired. Please sign in again.');
+    };
+    window.addEventListener('erp:unauthorized', onUnauthorized);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('erp:unauthorized', onUnauthorized);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Poll notifications while signed in.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const t = setInterval(refreshNotifications, 60_000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
+
   const markNotificationRead = async (id: string) => {
     try {
       await api.markNotificationRead(id);
-      setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
+      setNotifications(prev => prev.map(n => (n.id === id ? { ...n, isRead: true } : n)));
     } catch (e) {
       console.error(e);
     }
   };
 
   const switchRole = (role: UserRole) => {
-    const matchingUser = users.find(u => u.role === role);
-    if (matchingUser) {
-      setCurrentUser(matchingUser);
-      showToast('info', 'Persona Switched', `Active user changed to ${matchingUser.name} (${role})`);
+    if (!DEMO_MODE) return;
+    const match = users.find(u => u.role === role);
+    if (match) {
+      setCurrentUser(match);
+      showToast('info', 'Persona Switched', `Active user changed to ${match.name} (${role})`);
     }
   };
 
-  const showToast = (type: Toast['type'], title: string, message: string) => {
-    const id = `toast-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`;
-    setToasts(prev => [...prev, { id, type, title, message }]);
-
-    setTimeout(() => {
-      removeToast(id);
-    }, 4500);
-  };
-
-  const removeToast = (id: string) => {
-    setToasts(prev => prev.filter(t => t.id !== id));
-  };
-
-  const unreadNotificationCount = notifications.filter(n => !n.isRead).length;
+  const can = (permission: string) => permissions.includes('*') || permissions.includes(permission);
 
   return (
     <AppContext.Provider
       value={{
+        authReady,
+        isAuthenticated,
+        permissions,
+        can,
+        login,
+        logout,
+        isDemoMode: DEMO_MODE,
         currentUser,
         users,
         setCurrentUser,
         switchRole,
         notifications,
-        unreadNotificationCount,
+        unreadNotificationCount: notifications.filter(n => !n.isRead).length,
         markNotificationRead,
         refreshNotifications,
         settings,
@@ -170,6 +208,4 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 };
 
-export const useApp = () => {
-  return useContext(AppContext);
-};
+export const useApp = () => useContext(AppContext);

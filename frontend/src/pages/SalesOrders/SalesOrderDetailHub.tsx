@@ -65,6 +65,28 @@ export const SalesOrderDetailHub: React.FC = () => {
     notes: 'Full order settlement',
   });
 
+  // Stock can only leave from the warehouse it is allocated in.
+  const openAllocations = () => (hubData?.allocations || []).filter((a: any) => a.status === 'ALLOCATED');
+  const defaultDispatchWarehouse = () => {
+    const totals: Record<string, number> = {};
+    for (const a of openAllocations()) totals[a.warehouseId] = (totals[a.warehouseId] || 0) + a.allocatedQty;
+    const best = Object.entries(totals).sort((a, b) => b[1] - a[1])[0];
+    return best?.[0] || warehousesList[0]?.id || '';
+  };
+  const dispatchItemsFor = (warehouseId: string) => {
+    const order = hubData?.order;
+    if (!order) return [];
+    return order.items
+      .map(it => ({
+        salesOrderItemId: it.id,
+        productName: it.productName,
+        dispatchedQty: openAllocations()
+          .filter((a: any) => a.salesOrderItemId === it.id && a.warehouseId === warehouseId)
+          .reduce((s: number, a: any) => s + a.allocatedQty, 0),
+      }))
+      .filter(it => it.dispatchedQty > 0);
+  };
+
   const loadHub = async () => {
     if (!id) return;
     try {
@@ -270,12 +292,8 @@ export const SalesOrderDetailHub: React.FC = () => {
               onClick={() => {
                 setDispatchForm({
                   ...dispatchForm,
-                  warehouseId: warehousesList[0]?.id || 'wh-1',
-                  items: order.items.filter(it => (it.allocatedQty || 0) > (it.dispatchedQty || 0)).map(it => ({
-                    salesOrderItemId: it.id,
-                    productName: it.productName,
-                    dispatchedQty: (it.allocatedQty || 0) - (it.dispatchedQty || 0),
-                  })),
+                  warehouseId: defaultDispatchWarehouse(),
+                  items: dispatchItemsFor(defaultDispatchWarehouse()),
                 });
                 setDispatchModalOpen(true);
               }}
@@ -607,12 +625,8 @@ export const SalesOrderDetailHub: React.FC = () => {
                   onClick={() => {
                     setDispatchForm({
                       ...dispatchForm,
-                      warehouseId: warehousesList[0]?.id || 'wh-1',
-                      items: order.items.filter(it => (it.allocatedQty || 0) > (it.dispatchedQty || 0)).map(it => ({
-                        salesOrderItemId: it.id,
-                        productName: it.productName,
-                        dispatchedQty: (it.allocatedQty || 0) - (it.dispatchedQty || 0),
-                      })),
+                      warehouseId: defaultDispatchWarehouse(),
+                      items: dispatchItemsFor(defaultDispatchWarehouse()),
                     });
                     setDispatchModalOpen(true);
                   }}
@@ -1010,7 +1024,7 @@ export const SalesOrderDetailHub: React.FC = () => {
                     <label className="text-xs text-slate-300 block mb-1">Origin Warehouse</label>
                     <select
                       value={dispatchForm.warehouseId}
-                      onChange={e => setDispatchForm({ ...dispatchForm, warehouseId: e.target.value })}
+                      onChange={e => setDispatchForm({ ...dispatchForm, warehouseId: e.target.value, items: dispatchItemsFor(e.target.value) })}
                       className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-white"
                     >
                       {warehousesList.map(wh => (

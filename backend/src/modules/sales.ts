@@ -202,7 +202,12 @@ async function priceLines(db: Db, items: z.infer<typeof lineItem>[]) {
 }
 
 const quotationSchema = z.object({
-  customerId: id,
+  customerId: optStr,
+  // Used to create the customer on the fly when quoting a new prospect.
+  customerName: optStr,
+  customerEmail: z.string().trim().email().or(z.literal('')).optional(),
+  customerPhone: optStr,
+  customerAddress: optStr,
   enquiryId: optStr,
   leadId: optStr,
   quotationDate: date.optional(),
@@ -220,8 +225,7 @@ salesRouter.get('/quotations', read, ah(async (_req, res) => {
 salesRouter.post('/quotations', write, ah(async (req, res) => {
   const data = parseBody(quotationSchema, req);
   const quote = await tx(async db => {
-    const customer = await db.customer.findUnique({ where: { id: data.customerId } });
-    if (!customer) throw notFound('Customer');
+    const customer = await resolveCustomer(db, data);
     const priced = await priceLines(db, data.items);
     const quotationCode = await nextCode(db, 'QT');
     const quote = await db.quotation.create({
@@ -258,6 +262,29 @@ salesRouter.post('/quotations', write, ah(async (req, res) => {
   });
   res.status(201).json(quote);
 }));
+
+async function resolveCustomer(
+  db: Db,
+  d: { customerId?: string; customerName?: string; customerEmail?: string; customerPhone?: string; customerAddress?: string },
+) {
+  if (d.customerId) {
+    const c = await db.customer.findUnique({ where: { id: d.customerId } });
+    if (c) return c;
+  }
+  if (!d.customerName) throw badRequest('Select a customer or enter the customer company name');
+  const existing = (await db.customer.findMany()).find(c => c.companyName.toLowerCase() === d.customerName!.toLowerCase());
+  if (existing) return existing;
+  return db.customer.create({
+    data: {
+      name: d.customerName,
+      companyName: d.customerName,
+      email: d.customerEmail ?? '',
+      phone: d.customerPhone ?? '',
+      billingAddress: d.customerAddress ?? '',
+      shippingAddress: d.customerAddress ?? '',
+    },
+  });
+}
 
 async function loadQuote(db: Db, id: string) {
   const q = await db.quotation.findUnique({ where: { id }, include: { items: true } });

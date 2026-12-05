@@ -6,3 +6,7 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# The static Netlify site has no backend, so it runs the in-browser demo data.
+[build.environment]
+  VITE_DEMO_MODE = "true"
