@@ -1,0 +1,566 @@
+// Quantum ERP data model.
+// SQLite is used for local development (zero setup). The schema is written to be
+// portable: switch `provider` to "postgresql" and set DATABASE_URL for production.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────── Security & system ─────────────────────────────
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  role         String // UserRole (see src/auth/permissions.ts)
+  department   String    @default("")
+  avatarUrl    String?
+  passwordHash String
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model SystemSettings {
+  id                       Int     @id @default(1)
+  invoiceTrigger           String  @default("ON_EXECUTION")
+  allocationStrategy       String  @default("FIFO")
+  autoStockCheckOnApproval Boolean @default(true)
+  autoIndentOnShortage     Boolean @default(true)
+  autoAllocateOnGRN        Boolean @default(true)
+  allowPartialDispatch     Boolean @default(true)
+}
+
+/// Gap-free, per-prefix, per-year document numbering (SO-2026-0401 ...)
+model DocumentCounter {
+  prefix String
+  year   Int
+  value  Int
+  @@id([prefix, year])
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  timestamp  DateTime @default(now())
+  entityType String
+  entityId   String
+  userId     String
+  action     String
+  oldValues  Json?
+  newValues  Json?
+  notes      String?
+  @@index([entityId])
+  @@index([timestamp])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  linkUrl   String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  @@index([userId, isRead])
+}
+
+model ApprovalRule {
+  id                    String  @id @default(cuid())
+  documentType          String
+  name                  String
+  minAmount             Float   @default(0)
+  maxDiscountPercentage Float   @default(100)
+  requiredRole          String
+  stepOrder             Int     @default(1)
+  isActive              Boolean @default(true)
+}
+
+model ApprovalRequest {
+  id                String    @id @default(cuid())
+  documentType      String
+  documentId        String
+  documentCode      String
+  requestedByUserId String
+  assignedRole      String
+  assignedUserId    String?
+  status            String    @default("PENDING")
+  comments          String?
+  actionedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  @@index([documentId])
+  @@index([status])
+}
+
+// ───────────────────────────────── Masters ───────────────────────────────────
+
+model Customer {
+  id              String   @id @default(cuid())
+  name            String
+  companyName     String
+  email           String   @default("")
+  phone           String   @default("")
+  taxNumber       String   @default("")
+  creditLimit     Float    @default(0)
+  creditDays      Int      @default(30)
+  billingAddress  String   @default("")
+  shippingAddress String   @default("")
+  tier            String   @default("STANDARD")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Vendor {
+  id                String   @id @default(cuid())
+  name              String
+  companyName       String
+  email             String   @default("")
+  phone             String   @default("")
+  taxNumber         String   @default("")
+  paymentTerms      String   @default("NET_30")
+  leadTimeDays      Int      @default(7)
+  performanceRating Float    @default(3)
+  address           String   @default("")
+  categories        Json     @default("[]")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Warehouse {
+  id        String  @id @default(cuid())
+  code      String  @unique
+  name      String
+  location  String  @default("")
+  address   String  @default("")
+  managerId String?
+  status    String  @default("ACTIVE")
+}
+
+model Product {
+  id                 String   @id @default(cuid())
+  sku                String   @unique
+  name               String
+  category           String
+  uom                String   @default("NOS")
+  description        String   @default("")
+  standardPrice      Float
+  costPrice          Float
+  taxRate            Float    @default(18)
+  reorderLevel       Int      @default(0)
+  minStock           Int      @default(0)
+  maxStock           Int      @default(0)
+  defaultVendorId    String?
+  defaultWarehouseId String?
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+// ──────────────────────────────── Inventory ──────────────────────────────────
+
+model InventoryRecord {
+  id             String   @id @default(cuid())
+  productId      String
+  warehouseId    String
+  physicalStock  Int      @default(0)
+  reservedStock  Int      @default(0)
+  allocatedStock Int      @default(0)
+  updatedAt      DateTime @updatedAt
+  @@unique([productId, warehouseId])
+}
+
+/// Append-only stock ledger
+model StockMovement {
+  id            String   @id @default(cuid())
+  timestamp     DateTime @default(now())
+  productId     String
+  warehouseId   String
+  movementType  String
+  quantity      Int
+  referenceType String
+  referenceId   String
+  userId        String
+  notes         String   @default("")
+  @@index([productId, warehouseId])
+}
+
+model StockAllocation {
+  id               String   @id @default(cuid())
+  salesOrderId     String
+  salesOrderItemId String
+  productId        String
+  warehouseId      String
+  warehouseName    String?
+  allocatedQty     Int
+  status           String   @default("ALLOCATED")
+  allocatedAt      DateTime @default(now())
+  @@index([salesOrderId])
+}
+
+// ────────────────────────────────── Sales ────────────────────────────────────
+
+model Lead {
+  id                 String   @id @default(cuid())
+  leadCode           String   @unique
+  companyName        String
+  contactPerson      String   @default("")
+  phone              String   @default("")
+  email              String   @default("")
+  address            String   @default("")
+  leadSource         String   @default("")
+  assignedUserId     String   @default("")
+  requirementSummary String   @default("")
+  expectedValue      Float    @default(0)
+  status             String   @default("NEW")
+  convertedEnquiryId String?
+  notes              String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Enquiry {
+  id                   String        @id @default(cuid())
+  enquiryCode          String        @unique
+  customerId           String
+  customerName         String?
+  leadId               String?
+  assignedUserId       String        @default("")
+  enquiryDate          String
+  requiredDeliveryDate String        @default("")
+  status               String        @default("SUBMITTED")
+  remarks              String        @default("")
+  items                EnquiryItem[]
+  createdAt            DateTime      @default(now())
+}
+
+model EnquiryItem {
+  id                String  @id @default(cuid())
+  enquiryId         String
+  enquiry           Enquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  productId         String?
+  productName       String?
+  customDescription String  @default("")
+  specifications    String  @default("")
+  quantity          Float
+  unit              String  @default("NOS")
+  targetWarehouseId String?
+}
+
+model Quotation {
+  id               String          @id @default(cuid())
+  quotationCode    String
+  versionNumber    Int             @default(1)
+  isActiveVersion  Boolean         @default(true)
+  customerId       String
+  customerName     String?
+  customerEmail    String?
+  customerPhone    String?
+  customerAddress  String?
+  enquiryId        String?
+  leadId           String?
+  createdByUserId  String
+  quotationDate    String
+  validityDate     String
+  subtotal         Float
+  discountTotal    Float
+  taxTotal         Float
+  grandTotal       Float
+  paymentTerms     String          @default("")
+  deliveryTerms    String          @default("")
+  warrantyTerms    String          @default("")
+  commercialStatus String          @default("DRAFT")
+  approvalStatus   String          @default("NOT_REQUIRED")
+  revisionNote     String?
+  items            QuotationItem[]
+  createdAt        DateTime        @default(now())
+  @@unique([quotationCode, versionNumber])
+}
+
+model QuotationItem {
+  id                 String    @id @default(cuid())
+  quotationId        String
+  quotation          Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  productId          String
+  productName        String
+  sku                String
+  description        String    @default("")
+  quantity           Float
+  unitPrice          Float
+  discountPercentage Float     @default(0)
+  discountAmount     Float     @default(0)
+  taxRate            Float
+  taxAmount          Float
+  lineTotal          Float
+}
+
+model SalesOrder {
+  id                   String           @id @default(cuid())
+  orderCode            String           @unique
+  customerId           String
+  customerName         String?
+  quotationId          String?
+  createdByUserId      String
+  orderDate            String
+  expectedDeliveryDate String
+  billingAddress       String           @default("")
+  shippingAddress      String           @default("")
+  subtotal             Float
+  taxTotal             Float
+  grandTotal           Float
+  status               String           @default("DRAFT")
+  allocationProgress   Int              @default(0)
+  dispatchProgress     Int              @default(0)
+  paymentStatus        String           @default("UNPAID")
+  items                SalesOrderItem[]
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+}
+
+model SalesOrderItem {
+  id            String     @id @default(cuid())
+  salesOrderId  String
+  salesOrder    SalesOrder @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
+  productId     String
+  productName   String
+  sku           String
+  orderedQty    Int
+  reservedQty   Int        @default(0)
+  allocatedQty  Int        @default(0)
+  shortageQty   Int        @default(0)
+  dispatchedQty Int        @default(0)
+  invoicedQty   Int        @default(0)
+  unitPrice     Float
+  taxRate       Float
+  taxAmount     Float
+  lineTotal     Float
+  itemStatus    String     @default("PENDING")
+}
+
+// ──────────────────────────────── Purchase ───────────────────────────────────
+
+model PurchaseIndent {
+  id              String               @id @default(cuid())
+  indentCode      String               @unique
+  salesOrderId    String?
+  status          String               @default("DRAFT")
+  createdByUserId String
+  items           PurchaseIndentItem[]
+  createdAt       DateTime             @default(now())
+}
+
+model PurchaseIndentItem {
+  id                  String         @id @default(cuid())
+  purchaseIndentId    String
+  purchaseIndent      PurchaseIndent @relation(fields: [purchaseIndentId], references: [id], onDelete: Cascade)
+  salesOrderId        String?
+  salesOrderItemId    String?
+  productId           String
+  productName         String
+  sku                 String
+  requiredQty         Int
+  availableQty        Int            @default(0)
+  shortageQty         Int            @default(0)
+  targetWarehouseId   String
+  targetWarehouseName String?
+  requiredDate        String         @default("")
+  assignedVendorId    String?
+  status              String         @default("PENDING")
+}
+
+model PurchaseOrder {
+  id                     String              @id @default(cuid())
+  poCode                 String              @unique
+  vendorId               String
+  vendorName             String?
+  receivingWarehouseId   String
+  receivingWarehouseName String?
+  createdByUserId        String
+  orderDate              String
+  expectedDeliveryDate   String
+  subtotal               Float
+  taxTotal               Float
+  grandTotal             Float
+  status                 String              @default("DRAFT")
+  paymentTerms           String              @default("NET_30")
+  items                  PurchaseOrderItem[]
+  createdAt              DateTime            @default(now())
+}
+
+model PurchaseOrderItem {
+  id                   String        @id @default(cuid())
+  purchaseOrderId      String
+  purchaseOrder        PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  purchaseIndentItemId String?
+  salesOrderId         String?
+  salesOrderItemId     String?
+  productId            String
+  productName          String
+  sku                  String
+  orderedQty           Int
+  receivedQty          Int           @default(0)
+  acceptedQty          Int           @default(0)
+  rejectedQty          Int           @default(0)
+  unitRate             Float
+  taxRate              Float
+  lineTotal            Float
+}
+
+model GoodsReceipt {
+  id                  String             @id @default(cuid())
+  grnCode             String             @unique
+  purchaseOrderId     String
+  poCode              String?
+  vendorId            String
+  vendorName          String?
+  warehouseId         String
+  warehouseName       String?
+  receivedByUserId    String
+  vendorChallanNumber String
+  vendorChallanDate   String
+  transporterName     String?
+  vehicleNumber       String?
+  receiptDate         DateTime           @default(now())
+  status              String             @default("CONFIRMED")
+  remarks             String?
+  items               GoodsReceiptItem[]
+}
+
+model GoodsReceiptItem {
+  id                  String       @id @default(cuid())
+  goodsReceiptId      String
+  goodsReceipt        GoodsReceipt @relation(fields: [goodsReceiptId], references: [id], onDelete: Cascade)
+  purchaseOrderItemId String
+  productId           String
+  productName         String
+  sku                 String
+  receivedQty         Int
+  acceptedQty         Int
+  rejectedQty         Int
+  rejectionReason     String?
+  batchLotNumber      String?
+  storageBin          String?
+}
+
+// ─────────────────────────────── Fulfilment ──────────────────────────────────
+
+model Dispatch {
+  id                 String         @id @default(cuid())
+  dispatchCode       String         @unique
+  salesOrderId       String
+  orderCode          String?
+  warehouseId        String
+  warehouseName      String?
+  customerId         String
+  customerName       String?
+  dispatchedByUserId String
+  dispatchDate       DateTime       @default(now())
+  shippingAddress    String         @default("")
+  transporterName    String         @default("")
+  trackingNumber     String         @default("")
+  vehicleNumber      String         @default("")
+  driverPhone        String?
+  status             String         @default("DISPATCHED")
+  items              DispatchItem[]
+}
+
+model DispatchItem {
+  id               String   @id @default(cuid())
+  dispatchId       String
+  dispatch         Dispatch @relation(fields: [dispatchId], references: [id], onDelete: Cascade)
+  salesOrderItemId String
+  productId        String
+  productName      String
+  sku              String
+  dispatchedQty    Int
+}
+
+model OrderExecution {
+  id                    String    @id @default(cuid())
+  executionCode         String    @unique
+  salesOrderId          String    @unique
+  executionType         String
+  assignedTechnicianId  String?
+  status                String    @default("NOT_STARTED")
+  siteDeliveryConfirmed Boolean   @default(false)
+  installationCompleted Boolean   @default(false)
+  testingVerified       Boolean   @default(false)
+  customerSignoffDocUrl String?
+  executionNotes        String?
+  completedAt           DateTime?
+  createdAt             DateTime  @default(now())
+}
+
+// ──────────────────────────────── Finance ────────────────────────────────────
+
+model SalesInvoice {
+  id            String             @id @default(cuid())
+  invoiceCode   String             @unique
+  salesOrderId  String
+  orderCode     String?
+  customerId    String
+  customerName  String?
+  dispatchId    String?
+  invoiceDate   String
+  dueDate       String
+  subtotal      Float
+  taxTotal      Float
+  grandTotal    Float
+  paidAmount    Float              @default(0)
+  balanceAmount Float
+  status        String             @default("ISSUED")
+  paymentTerms  String             @default("")
+  items         SalesInvoiceItem[]
+  createdAt     DateTime           @default(now())
+}
+
+model SalesInvoiceItem {
+  id             String       @id @default(cuid())
+  salesInvoiceId String
+  salesInvoice   SalesInvoice @relation(fields: [salesInvoiceId], references: [id], onDelete: Cascade)
+  productId      String
+  productName    String
+  sku            String
+  description    String       @default("")
+  quantity       Int
+  unitPrice      Float
+  taxRate        Float
+  taxAmount      Float
+  lineTotal      Float
+}
+
+model Payment {
+  id                   String   @id @default(cuid())
+  paymentCode          String   @unique
+  /// Invoice id, or null for an advance / on-account receipt against an order
+  salesInvoiceId       String?
+  salesOrderId         String?
+  customerId           String
+  amountPaid           Float
+  paymentDate          String
+  paymentMode          String
+  transactionReference String   @default("")
+  bankAccount          String?
+  notes                String?
+  createdAt            DateTime @default(now())
+  @@index([customerId])
+}
+
+/// Opening balances / historical entries imported from the old system.
+/// Live ledger lines are derived from invoices and payments.
+model CustomerLedgerEntry {
+  id           String @id @default(cuid())
+  customerId   String
+  date         String
+  type         String
+  documentCode String
+  description  String
+  debit        Float  @default(0)
+  credit       Float  @default(0)
+  balance      Float  @default(0)
+  @@index([customerId])
+}

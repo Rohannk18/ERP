@@ -30,3 +30,8 @@ yarn-error.log*
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Local databases (SQLite)
+*.db
+*.db-journal
+backend/prisma/*.db*

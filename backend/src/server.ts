@@ -1,29 +1,19 @@
-import express from 'express';
-import cors from 'cors';
-import { apiRouter } from './routes/api';
+import { config } from './config';
+import { createApp } from './app';
+import { prisma } from './lib/prisma';
 
-const app = express();
-const PORT = process.env.PORT || 5000;
-
-app.use(cors({
-  origin: '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-}));
-
-app.use(express.json());
-
-// API Root Router
-app.use('/api', apiRouter);
-
-// Health check
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+const app = createApp();
+const server = app.listen(config.port, '0.0.0.0', () => {
+  console.log('=======================================================');
+  console.log(`🚀 Quantum ERP API running on port ${config.port} (${config.nodeEnv})`);
+  console.log(`🌐 Base URL: http://localhost:${config.port}/api`);
+  console.log('=======================================================');
 });
 
-app.listen(Number(PORT), '0.0.0.0', () => {
-  console.log(`=======================================================`);
-  console.log(`🚀 ERP Backend API & Automation Engine running on port ${PORT}`);
-  console.log(`🌐 Base URL: http://localhost:${PORT}/api`);
-  console.log(`=======================================================`);
-});
+const shutdown = async () => {
+  server.close();
+  await prisma.$disconnect();
+  process.exit(0);
+};
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
