@@ -22,6 +22,8 @@ model User {
   avatarUrl    String?
   passwordHash String
   isActive     Boolean   @default(true)
+  /// Self sign-up waiting for an administrator to approve it.
+  pendingApproval Boolean @default(false)
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt

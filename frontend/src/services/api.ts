@@ -61,7 +61,7 @@ async function fetchJson<T>(url: string, options?: RequestInit, demoFn?: () => T
   } catch {
     /* non-JSON error body */
   }
-  if (res.status === 401 && !url.startsWith('/auth/login')) {
+  if (res.status === 401 && !url.startsWith('/auth/')) {
     authToken.clear();
     window.dispatchEvent(new Event('erp:unauthorized'));
   }
@@ -111,6 +111,8 @@ export const api = {
   // Authentication
   login: (email: string, password: string) =>
     fetchJson<AuthResponse>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
+  register: (data: { name: string; email: string; password: string; company?: string }) =>
+    fetchJson<{ pending: boolean; message?: string } & Partial<AuthResponse>>('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
   me: () => fetchJson<{ user: User; permissions: string[] }>('/auth/me'),
   changePassword: (currentPassword: string, newPassword: string) =>
     fetchJson<{ success: boolean }>('/auth/change-password', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) }),

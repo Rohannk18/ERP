@@ -64,3 +64,34 @@ describe('user management', () => {
     expect((await request(app).post('/api/auth/login').send({ email: 'new.person@erp.local', password: 'Password@1' })).status).toBe(401);
   });
 });
+
+describe('self sign-up', () => {
+  it('creates a pending account that an admin must approve before it can sign in', async () => {
+    const { as, USERS, app } = await import('./helpers');
+    const request = (await import('supertest')).default;
+    const email = 'signup.person@example.com';
+    const reg = await request(app).post('/api/auth/register').send({ name: 'Signup Person', email, password: 'Password@1', company: 'Acme' });
+    expect(reg.status).toBe(201);
+    expect(reg.body.pending).toBe(true);
+    expect(reg.body.token).toBeUndefined();
+    expect((await request(app).post('/api/auth/register').send({ name: 'Again', email, password: 'Password@1' })).status).toBe(409);
+    expect((await request(app).post('/api/auth/register').send({ name: 'Short', email: 'short@example.com', password: 'abc' })).status).toBe(400);
+
+    const blocked = await request(app).post('/api/auth/login').send({ email, password: 'Password@1' });
+    expect(blocked.status).toBe(403);
+    expect(blocked.body.code).toBe('PENDING_APPROVAL');
+    // A wrong password must not reveal that the account is pending.
+    expect((await request(app).post('/api/auth/login').send({ email, password: 'wrong-pass' })).status).toBe(401);
+
+    const admin = as(USERS.admin);
+    const pending = (await admin.get('/api/users?all=1')).body.find((u: any) => u.email === email);
+    expect(pending.pendingApproval).toBe(true);
+    expect(pending.isActive).toBe(false);
+    expect(pending.role).toBe('SALES_EXEC');
+    await admin.put(`/api/users/${pending.id}`, { isActive: true, role: 'FINANCE' });
+    const ok = await request(app).post('/api/auth/login').send({ email, password: 'Password@1' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.user.role).toBe('FINANCE');
+    expect(ok.body.user.pendingApproval).toBe(false);
+  });
+});

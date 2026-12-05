@@ -45,7 +45,7 @@ systemRouter.put('/users/:id', requirePermission('users:manage'), ah(async (req,
   }
   const user = await prisma.user.update({
     where: { id: req.params.id },
-    data: { ...data, ...(password ? { passwordHash: await hashPassword(password) } : {}) },
+    data: { ...data, ...(data.isActive !== undefined ? { pendingApproval: false } : {}), ...(password ? { passwordHash: await hashPassword(password) } : {}) },
   });
   await logActivity(prisma as any, { entityType: 'USER', entityId: user.id, userId: actor(req), action: 'USER_UPDATED', newValues: { ...data, passwordReset: !!password }, notes: `User ${user.email} updated${password ? ' (password reset)' : ''}${data.isActive === false ? ' (deactivated)' : ''}` });
   res.json(publicUser(user));

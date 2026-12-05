@@ -16,6 +16,8 @@ export interface AppContextType {
   permissions: string[];
   can: (permission: string) => boolean;
   login: (email: string, password: string) => Promise<void>;
+  /** Self sign-up. Resolves to true when the account still needs an administrator's approval. */
+  register: (data: { name: string; email: string; password: string; company?: string }) => Promise<boolean>;
   logout: () => void;
   isDemoMode: boolean;
 
@@ -126,6 +128,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await loadSessionData();
   };
 
+  const register = async (data: { name: string; email: string; password: string; company?: string }) => {
+    const res = await api.register(data);
+    if (res.pending || !res.token) return true;
+    authToken.set(res.token);
+    setCurrentUser(res.user!);
+    setPermissions(res.permissions ?? []);
+    await loadSessionData();
+    return false;
+  };
+
   // Restore a saved session on startup.
   useEffect(() => {
     (async () => {
@@ -204,6 +216,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         permissions,
         can,
         login,
+        register,
         logout,
         isDemoMode: DEMO_MODE,
         currentUser,

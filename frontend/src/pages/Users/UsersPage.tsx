@@ -21,9 +21,13 @@ export const UsersPage: React.FC = () => {
   const roles = useLoad(() => http.get<{ role: string; permissions: string[] }[]>('/roles'));
   const [form, setForm] = useState<any>(null);
   const [reset, setReset] = useState<any>(null);
+  const [approve, setApprove] = useState<any>(null);
   const [q, setQ] = useState('');
 
-  const rows = useMemo(() => (users.data ?? []).filter(u => !q || `${u.name} ${u.email} ${u.role} ${u.department}`.toLowerCase().includes(q.toLowerCase())), [users.data, q]);
+  const rows = useMemo(() => (users.data ?? [])
+    .filter(u => !q || `${u.name} ${u.email} ${u.role} ${u.department}`.toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => Number(!!b.pendingApproval) - Number(!!a.pendingApproval)), [users.data, q]);
+  const pendingCount = (users.data ?? []).filter(u => u.pendingApproval).length;
   const roleOpts = (roles.data ?? []).map(r => ({ value: r.role, label: roleName(r.role) }));
 
   const save = async () => {
@@ -50,6 +54,16 @@ export const UsersPage: React.FC = () => {
       showToast('error', 'Could not change status', e.message);
     }
   };
+  const doApprove = async (ok: boolean) => {
+    try {
+      await http.put(`/users/${approve.id}`, ok ? { isActive: true, role: approve.role } : { isActive: false });
+      showToast('success', ok ? 'Account approved' : 'Sign-up rejected', ok ? `${approve.email} can now sign in as ${roleName(approve.role)}` : approve.email);
+      setApprove(null);
+      users.reload();
+    } catch (e: any) {
+      showToast('error', 'Could not update the account', e.message);
+    }
+  };
   const doReset = async () => {
     try {
       await http.put(`/users/${reset.id}`, { password: reset.password });
@@ -70,9 +84,14 @@ export const UsersPage: React.FC = () => {
       />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Stat label="Active users" value={(users.data ?? []).filter(u => u.isActive).length} />
-        <Stat label="Deactivated" value={(users.data ?? []).filter(u => !u.isActive).length} />
-        <Stat label="Roles" value={roles.data?.length ?? 0} />
+        <Stat label="Waiting for approval" value={pendingCount} />
+        <Stat label="Deactivated" value={(users.data ?? []).filter(u => !u.isActive && !u.pendingApproval).length} />
       </div>
+      {pendingCount > 0 && (
+        <div className="flex items-center gap-2 text-[13px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5">
+          {pendingCount} new sign-up{pendingCount === 1 ? ' is' : 's are'} waiting for you to approve. Choose a role for each person, then approve.
+        </div>
+      )}
       <ErrorNote error={users.error || roles.error} />
       <Tabs tabs={[{ key: 'users', label: 'Users' }, { key: 'roles', label: 'Roles & permissions' }]} active={tab} onChange={setTab} />
       {tab === 'users' && (
@@ -94,16 +113,22 @@ export const UsersPage: React.FC = () => {
               },
               { header: 'Role', render: u => roleName(u.role) },
               { header: 'Department', render: u => u.department || '—' },
-              { header: 'Status', render: u => <Badge value={u.isActive ? 'ACTIVE' : 'DEACTIVATED'} tone={u.isActive ? 'green' : 'slate'} /> },
+              { header: 'Status', render: u => u.pendingApproval ? <Badge value="PENDING APPROVAL" tone="amber" /> : <Badge value={u.isActive ? 'ACTIVE' : 'DEACTIVATED'} tone={u.isActive ? 'green' : 'slate'} /> },
               {
                 header: '',
                 align: 'right',
                 render: u => (
+                  u.pendingApproval ? (
+                  <div className="flex justify-end gap-1">
+                    <Button onClick={() => setApprove({ ...u })}>Review sign-up</Button>
+                  </div>
+                  ) : (
                   <div className="flex justify-end gap-1">
                     <Button variant="ghost" onClick={() => setForm({ ...u })}>Edit</Button>
                     <Button variant="ghost" icon={KeyRound} onClick={() => setReset({ ...u, password: genPassword() })}>Reset password</Button>
                     {u.id !== currentUser.id && <Button variant="ghost" className={u.isActive ? '!text-red-600 hover:!bg-red-50' : ''} onClick={() => toggle(u)}>{u.isActive ? 'Deactivate' : 'Reactivate'}</Button>}
                   </div>
+                  )
                 ),
               },
             ]}
@@ -123,6 +148,22 @@ export const UsersPage: React.FC = () => {
         </Card>
       )}
 
+      <Modal open={!!approve} title={approve ? `Approve ${approve.name}` : ''} onClose={() => setApprove(null)}>
+        {approve && (
+          <div className="space-y-4">
+            <p className="text-[13.5px] text-slate-300">
+              <span className="font-medium text-slate-100">{approve.email}</span> signed up{approve.department ? <> from <span className="font-medium text-slate-100">{approve.department}</span></> : null}. Choose what they can do, then approve.
+            </p>
+            <Field label="Role">
+              <Select value={approve.role} onChange={e => setApprove({ ...approve, role: e.target.value })} options={roleOpts} />
+            </Field>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="ghost" className="!text-red-600 hover:!bg-red-50" onClick={() => doApprove(false)}>Reject</Button>
+              <Button onClick={() => doApprove(true)}>Approve</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
       <Modal open={!!form} title={form?.id ? `Edit ${form.name}` : 'Add user'} onClose={() => setForm(null)}>
         {form && (
           <div className="space-y-4">

@@ -110,6 +110,13 @@ The Netlify build sets `VITE_DEMO_MODE=true`, so the static site runs on in-brow
 data with a persona switcher and no backend. Normal builds always talk to the API and show
 real errors.
 
+## Accounts and sign-up
+
+- **Create account** on the sign-in page lets anyone register with name, email, password and (optionally) company.
+- The first account on an empty system becomes the Super Admin and is signed in straight away.
+- Every later sign-up waits for approval. An admin opens **Users & Roles**, clicks **Review sign-up**, picks a role and approves (or rejects) it. Until then the person sees "waiting for approval" when signing in.
+- Admins can still add people directly with **Add user**.
+
 ## Roles and permissions
 
 Permissions are defined in `backend/src/auth/permissions.ts`. For example, a Sales Executive
