@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BarChart3, TrendingUp, DollarSign, Clock, Users, Package, Award } from 'lucide-react';
 import { api } from '../../services/api';
+import { ExportButton } from '../Returns/ReturnsPage';
 import { useApp } from '../../context/AppContext';
 
 export const ReportsPage: React.FC = () => {
@@ -63,6 +64,21 @@ export const ReportsPage: React.FC = () => {
           </div>
           <div className="text-3xl font-bold text-white font-mono">{pct(perf?.vendorOnTimeRate)}</div>
           <p className="text-xs text-slate-400">Purchase orders received on or before the promised date ({perf?.sample?.posReceived ?? 0} POs).</p>
+        </div>
+      </div>
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-3">
+        <div className="text-xs font-semibold text-slate-400 uppercase">Excel exports</div>
+        <div className="flex flex-wrap gap-2">
+          <ExportButton entity="sales-orders" label="Sales orders" />
+          <ExportButton entity="invoices" label="Invoices" />
+          <ExportButton entity="payments" label="Receipts" />
+          <ExportButton entity="receivables-ageing" label="Receivables ageing" />
+          <ExportButton entity="purchase-orders" label="Purchase orders" />
+          <ExportButton entity="stock" label="Stock by warehouse" />
+          <ExportButton entity="stock-movements" label="Stock ledger" />
+          <ExportButton entity="customers" label="Customers" />
+          <ExportButton entity="vendors" label="Vendors" />
+          <ExportButton entity="products" label="Products" />
         </div>
       </div>
     </div>

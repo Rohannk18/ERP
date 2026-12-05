@@ -28,4 +28,18 @@ export const config = {
     .map(s => s.trim())
     .filter(Boolean),
   rootDir: path.resolve(__dirname, '..'),
+  company: {
+    name: process.env.COMPANY_NAME ?? 'Quantum ERP Pvt Ltd',
+    address: process.env.COMPANY_ADDRESS ?? '',
+    gstin: (process.env.COMPANY_GSTIN ?? '').toUpperCase(),
+    email: process.env.COMPANY_EMAIL ?? '',
+    phone: process.env.COMPANY_PHONE ?? '',
+  },
+  smtp: {
+    host: process.env.SMTP_HOST ?? '',
+    port: Number(process.env.SMTP_PORT ?? 587),
+    user: process.env.SMTP_USER ?? '',
+    pass: process.env.SMTP_PASS ?? '',
+    from: process.env.SMTP_FROM ?? process.env.COMPANY_EMAIL ?? 'erp@localhost',
+  },
 };

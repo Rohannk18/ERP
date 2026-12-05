@@ -1,6 +1,6 @@
 import { Db } from './prisma';
 
-export type DocPrefix = 'LD' | 'ENQ' | 'QT' | 'SO' | 'IND' | 'PO' | 'GRN' | 'DSP' | 'EX' | 'INV' | 'PAY';
+export type DocPrefix = 'LD' | 'ENQ' | 'QT' | 'SO' | 'IND' | 'PO' | 'GRN' | 'DSP' | 'EX' | 'INV' | 'PAY' | 'TRF' | 'ADJ' | 'CN' | 'DN';
 
 /**
  * Next document number for a prefix, e.g. SO-2026-0401.

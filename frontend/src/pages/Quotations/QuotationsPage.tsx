@@ -23,7 +23,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { api } from '../../services/api';
+import { api, downloadFile } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { Quotation, Customer, Product } from '../../types';
 import { StatusBadge } from '../../components/common/StatusBadge';
@@ -213,8 +213,9 @@ export const QuotationsPage: React.FC = () => {
 
   const handleSendEmail = async (quote: Quotation) => {
     try {
-      await api.sendQuotationEmail(quote.id, currentUser.id);
-      showToast('success', 'Quotation Dispatched!', `PDF Quotation sent via email to ${quote.customerEmail || quote.customerName}.`);
+      const r: any = await api.sendQuotationEmail(quote.id, currentUser.id);
+      if (r.emailed) showToast('success', 'Quotation Emailed!', `PDF quotation emailed to ${quote.customerEmail || quote.customerName}.`);
+      else showToast('warning', 'Marked as sent', r.message || 'Email is not set up on the server.');
       loadData();
     } catch (err: any) {
       showToast('error', 'Email Dispatch Failed', err.message);
@@ -651,7 +652,7 @@ export const QuotationsPage: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => window.print()}
+                    onClick={() => selectedQuoteForAction && downloadFile(`/quotations/${selectedQuoteForAction.id}/pdf`, `${selectedQuoteForAction.quotationCode}.pdf`, true).catch(e => showToast('error', 'PDF failed', e.message))}
                     className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5"
                   >
                     <Printer className="w-3.5 h-3.5" /> Print / Save PDF

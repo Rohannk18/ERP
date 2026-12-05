@@ -361,26 +361,6 @@ salesRouter.post('/quotations/:id/submit-approval', write, ah(async (req, res) =
   res.json(result);
 }));
 
-salesRouter.post('/quotations/:id/send-email', write, ah(async (req, res) => {
-  const quote = await tx(async db => {
-    const q = await loadQuote(db, req.params.id);
-    if (q.approvalStatus === 'PENDING') throw badRequest('This quotation is waiting for approval');
-    if (q.approvalStatus === 'REJECTED') throw badRequest('This quotation was rejected; revise it first');
-    // TODO(phase 2): send a real email with the PDF attached.
-    const quote = await db.quotation.update({ where: { id: q.id }, data: { commercialStatus: 'SENT_TO_CUSTOMER' }, include: { items: true } });
-    await logActivity(db, {
-      entityType: 'QUOTATION',
-      entityId: q.id,
-      userId: actor(req),
-      action: 'QUOTATION_SENT_TO_CUSTOMER',
-      newValues: { email: q.customerEmail },
-      notes: `Quotation ${q.quotationCode}-V${q.versionNumber} marked as sent to ${q.customerEmail || q.customerName}`,
-    });
-    return quote;
-  });
-  res.json({ success: true, quote });
-}));
-
 const acceptSchema = z.object({
   advancePaymentAmount: money.default(0),
   paymentDate: date.optional(),

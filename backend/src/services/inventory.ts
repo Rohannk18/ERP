@@ -70,5 +70,8 @@ export async function changeStock(
   if (next.physicalStock < 0 || next.reservedStock < 0 || next.allocatedStock < 0) {
     throw badRequest(`Stock for product ${productId} in warehouse ${warehouseId} would go negative`);
   }
+  if ((delta.physical ?? 0) < 0 && next.physicalStock < next.reservedStock + next.allocatedStock) {
+    throw badRequest(`Not enough free stock of product ${productId} in warehouse ${warehouseId}: the rest is allocated or reserved`);
+  }
   return db.inventoryRecord.update({ where: { id: rec.id }, data: next });
 }

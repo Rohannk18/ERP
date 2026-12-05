@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DollarSign, Search, Plus, CheckCircle2, FileText, CreditCard, ArrowRight, Printer, BookOpen, Building2, User } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { api } from '../../services/api';
+import { api, downloadFile } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { SalesInvoice, Payment, Customer, CustomerLedgerResponse } from '../../types';
 import { StatusBadge } from '../../components/common/StatusBadge';
@@ -183,6 +183,13 @@ export const FinancePage: React.FC = () => {
                         <StatusBadge status={inv.status} />
                       </td>
                       <td className="py-3.5 px-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => downloadFile(`/finance/invoices/${inv.id}/pdf`, `${inv.invoiceCode}.pdf`, true).catch(e => showToast('error', 'PDF failed', e.message))}
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs"
+                        >
+                          PDF
+                        </button>
                         {inv.balanceAmount > 0 && (
                           <button
                             onClick={() => {
@@ -195,6 +202,7 @@ export const FinancePage: React.FC = () => {
                             <DollarSign className="w-3.5 h-3.5" /> Record Payment
                           </button>
                         )}
+                        </div>
                       </td>
                     </tr>
                   ))

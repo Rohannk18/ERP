@@ -68,6 +68,39 @@ async function fetchJson<T>(url: string, options?: RequestInit, demoFn?: () => T
   throw new ApiError(res.status, message, code);
 }
 
+/** Generic JSON call for the newer modules. */
+export const http = {
+  get: <T,>(url: string) => fetchJson<T>(url),
+  post: <T,>(url: string, body: unknown = {}) => fetchJson<T>(url, { method: 'POST', body: JSON.stringify(body) }),
+  put: <T,>(url: string, body: unknown = {}) => fetchJson<T>(url, { method: 'PUT', body: JSON.stringify(body) }),
+};
+
+/** Download (or open in a new tab) a PDF / Excel file from the API using the signed-in session. */
+export async function downloadFile(url: string, filename: string, openInTab = false) {
+  const token = authToken.get();
+  const res = await fetch(`${API_BASE}${url}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) {
+    let msg = `Download failed (${res.status})`;
+    try {
+      msg = (await res.json()).error ?? msg;
+    } catch {
+      /* binary */
+    }
+    throw new ApiError(res.status, msg);
+  }
+  const blob = await res.blob();
+  const href = URL.createObjectURL(blob);
+  if (openInTab) {
+    window.open(href, '_blank');
+  } else {
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = filename;
+    a.click();
+  }
+  setTimeout(() => URL.revokeObjectURL(href), 60_000);
+}
+
 export interface AuthResponse {
   token: string;
   user: User;

@@ -28,7 +28,7 @@ import {
   Mail
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { api } from '../../services/api';
+import { api, downloadFile } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { Lead, Customer, Product, ProductMatrixItem } from '../../types';
 
@@ -880,7 +880,7 @@ export const QuotationBuilderPage: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => window.print()}
+                    onClick={() => savedQuotation && downloadFile(`/quotations/${savedQuotation.id}/pdf`, `${savedQuotation.quotationCode}.pdf`, true).catch(e => showToast('error', 'PDF failed', e.message))}
                     className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5"
                   >
                     <Printer className="w-3.5 h-3.5" /> Print / Save PDF

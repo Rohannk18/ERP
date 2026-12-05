@@ -405,6 +405,7 @@ model PurchaseOrderItem {
   receivedQty          Int           @default(0)
   acceptedQty          Int           @default(0)
   rejectedQty          Int           @default(0)
+  returnedQty          Int           @default(0)
   unitRate             Float
   taxRate              Float
   lineTotal            Float
@@ -511,6 +512,7 @@ model SalesInvoice {
   taxTotal      Float
   grandTotal    Float
   paidAmount    Float              @default(0)
+  creditedAmount Float             @default(0)
   balanceAmount Float
   status        String             @default("ISSUED")
   paymentTerms  String             @default("")
@@ -527,6 +529,7 @@ model SalesInvoiceItem {
   sku            String
   description    String       @default("")
   quantity       Int
+  returnedQty    Int          @default(0)
   unitPrice      Float
   taxRate        Float
   taxAmount      Float
@@ -563,4 +566,145 @@ model CustomerLedgerEntry {
   credit       Float  @default(0)
   balance      Float  @default(0)
   @@index([customerId])
+}
+
+// ─────────────────────── Stock transfers & adjustments ───────────────────────
+
+model StockTransfer {
+  id                String              @id @default(cuid())
+  transferCode      String              @unique
+  fromWarehouseId   String
+  fromWarehouseName String?
+  toWarehouseId     String
+  toWarehouseName   String?
+  /// PENDING_APPROVAL → APPROVED → IN_TRANSIT → RECEIVED (or REJECTED / CANCELLED)
+  status            String              @default("PENDING_APPROVAL")
+  requestedByUserId String
+  approvedByUserId  String?
+  transporterName   String?
+  vehicleNumber     String?
+  ewayBillNumber    String?
+  remarks           String?
+  dispatchedAt      DateTime?
+  receivedAt        DateTime?
+  createdAt         DateTime            @default(now())
+  items             StockTransferItem[]
+}
+
+model StockTransferItem {
+  id              String        @id @default(cuid())
+  stockTransferId String
+  stockTransfer   StockTransfer @relation(fields: [stockTransferId], references: [id], onDelete: Cascade)
+  productId       String
+  productName     String
+  sku             String
+  quantity        Int
+  receivedQty     Int           @default(0)
+}
+
+model StockAdjustment {
+  id               String                @id @default(cuid())
+  adjustmentCode   String                @unique
+  warehouseId      String
+  warehouseName    String?
+  /// PHYSICAL_COUNT | DAMAGE | EXPIRY | THEFT_LOSS | FOUND | OPENING_BALANCE | OTHER
+  reason           String
+  remarks          String?
+  createdByUserId  String
+  createdAt        DateTime              @default(now())
+  items            StockAdjustmentItem[]
+}
+
+model StockAdjustmentItem {
+  id                String          @id @default(cuid())
+  stockAdjustmentId String
+  stockAdjustment   StockAdjustment @relation(fields: [stockAdjustmentId], references: [id], onDelete: Cascade)
+  productId         String
+  productName       String
+  sku               String
+  systemQty         Int
+  countedQty        Int
+  difference        Int
+}
+
+// ───────────────────────── Returns: credit & debit notes ─────────────────────
+
+model CreditNote {
+  id               String           @id @default(cuid())
+  creditNoteCode   String           @unique
+  salesInvoiceId   String
+  invoiceCode      String?
+  salesOrderId     String?
+  customerId       String
+  customerName     String?
+  noteDate         String
+  /// GST reason: SALES_RETURN | POST_SALE_DISCOUNT | DEFICIENCY_IN_SERVICE | CORRECTION_IN_INVOICE | CHANGE_IN_POS | FINALIZATION_OF_PROVISIONAL_ASSESSMENT | OTHERS
+  reason           String
+  affectsStock     Boolean          @default(true)
+  warehouseId      String?
+  warehouseName    String?
+  subtotal         Float
+  taxTotal         Float
+  grandTotal       Float
+  /// Amount set off against the invoice; the rest is customer credit.
+  appliedAmount    Float            @default(0)
+  status           String           @default("ISSUED")
+  remarks          String?
+  createdByUserId  String
+  createdAt        DateTime         @default(now())
+  items            CreditNoteItem[]
+}
+
+model CreditNoteItem {
+  id                 String     @id @default(cuid())
+  creditNoteId       String
+  creditNote         CreditNote @relation(fields: [creditNoteId], references: [id], onDelete: Cascade)
+  salesInvoiceItemId String?
+  productId          String
+  productName        String
+  sku                String
+  quantity           Int
+  /// Units returned damaged (not put back into sellable stock)
+  damagedQty         Int        @default(0)
+  unitPrice          Float
+  taxRate            Float
+  taxAmount          Float
+  lineTotal          Float
+}
+
+model DebitNote {
+  id              String          @id @default(cuid())
+  debitNoteCode   String          @unique
+  purchaseOrderId String
+  poCode          String?
+  vendorId        String
+  vendorName      String?
+  warehouseId     String
+  warehouseName   String?
+  noteDate        String
+  /// DAMAGED | WRONG_ITEM | EXCESS_SUPPLY | QUALITY_REJECTED | RATE_DIFFERENCE | OTHERS
+  reason          String
+  subtotal        Float
+  taxTotal        Float
+  grandTotal      Float
+  status          String          @default("ISSUED")
+  remarks         String?
+  createdByUserId String
+  createdAt       DateTime        @default(now())
+  items           DebitNoteItem[]
+}
+
+model DebitNoteItem {
+  id                  String    @id @default(cuid())
+  debitNoteId         String
+  debitNote           DebitNote @relation(fields: [debitNoteId], references: [id], onDelete: Cascade)
+  purchaseOrderItemId String
+  productId           String
+  productName         String
+  sku                 String
+  quantity            Int
+  unitRate            Float
+  taxRate             Float
+  taxAmount           Float
+  lineTotal           Float
 }

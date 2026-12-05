@@ -14,7 +14,9 @@ import {
   Settings,
   Layers,
   ChevronRight,
-  Sparkles
+  Sparkles,
+  ArrowLeftRight,
+  Undo2,
 } from 'lucide-react';
 
 export const Sidebar: React.FC = () => {
@@ -34,6 +36,7 @@ export const Sidebar: React.FC = () => {
       title: 'Operations & Supply',
       items: [
         { to: '/inventory', label: 'Inventory & Allocation', icon: Boxes },
+        { to: '/inventory/operations', label: 'Transfers & Stock Counts', icon: ArrowLeftRight },
         { to: '/procurement', label: 'Procurement & GRN', icon: Layers },
         { to: '/fulfilment', label: 'Dispatch & Execution', icon: Truck },
       ],
@@ -42,6 +45,7 @@ export const Sidebar: React.FC = () => {
       title: 'Accounts & Governance',
       items: [
         { to: '/finance', label: 'Invoices & Payments', icon: DollarSign },
+        { to: '/returns', label: 'Returns & Credit Notes', icon: Undo2 },
         { to: '/approvals', label: 'Approvals Inbox', icon: CheckSquare },
         { to: '/reports', label: 'Analytics & Reports', icon: BarChart3 },
         { to: '/settings', label: 'System Automation', icon: Settings },
@@ -76,7 +80,7 @@ export const Sidebar: React.FC = () => {
                   <NavLink
                     key={idx}
                     to={item.to}
-                    end={item.to === '/'}
+                    end
                     className={({ isActive }) =>
                       `flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 group ${
                         isActive

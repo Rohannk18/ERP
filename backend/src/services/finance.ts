@@ -202,10 +202,11 @@ export async function recordOrderPayment(
 export async function customerLedger(db: Db, customerId: string) {
   const customer = await db.customer.findUnique({ where: { id: customerId } });
   if (!customer) throw notFound('Customer');
-  const [invoices, payments, opening] = await Promise.all([
+  const [invoices, payments, opening, creditNotes] = await Promise.all([
     db.salesInvoice.findMany({ where: { customerId } }),
     db.payment.findMany({ where: { customerId } }),
     db.customerLedgerEntry.findMany({ where: { customerId } }),
+    db.creditNote.findMany({ where: { customerId } }),
   ]);
   type Row = { id: string; customerId: string; date: string; type: string; documentCode: string; description: string; debit: number; credit: number; balance: number };
   const rows: Row[] = [
@@ -230,6 +231,17 @@ export async function customerLedger(db: Db, customerId: string) {
       description: `Payment received via ${p.paymentMode}${p.transactionReference ? ` (Ref: ${p.transactionReference})` : ''}`,
       debit: 0,
       credit: p.amountPaid,
+      balance: 0,
+    })),
+    ...creditNotes.map(cn => ({
+      id: `leg-cn-${cn.id}`,
+      customerId,
+      date: cn.noteDate,
+      type: 'CREDIT_NOTE',
+      documentCode: cn.creditNoteCode,
+      description: `Credit note against ${cn.invoiceCode ?? ''} (${cn.reason.replace(/_/g, ' ').toLowerCase()})`,
+      debit: 0,
+      credit: cn.grandTotal,
       balance: 0,
     })),
   ];

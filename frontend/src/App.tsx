@@ -22,6 +22,8 @@ import { FinancePage } from './pages/Finance/FinancePage';
 import { ApprovalsPage } from './pages/Approvals/ApprovalsPage';
 import { ReportsPage } from './pages/Reports/ReportsPage';
 import { SettingsPage } from './pages/Settings/SettingsPage';
+import { StockOperationsPage } from './pages/StockOps/StockOperationsPage';
+import { ReturnsPage } from './pages/Returns/ReturnsPage';
 
 function Shell() {
   const { authReady, isAuthenticated } = useApp();
@@ -67,6 +69,8 @@ function Shell() {
                 <Route path="/approvals" element={<ApprovalsPage />} />
                 <Route path="/reports" element={<ReportsPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/inventory/operations" element={<StockOperationsPage />} />
+                <Route path="/returns" element={<ReturnsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>
