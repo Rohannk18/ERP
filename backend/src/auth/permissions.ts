@@ -30,6 +30,7 @@ export const PERMISSIONS = [
   'finance:write',
   'approvals:action',
   'reports:read',
+  'accounts:read',
   'settings:write',
   'users:manage',
 ] as const;
@@ -52,8 +53,8 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   INVENTORY_MGR: [...READ_ALL, 'inventory:write', 'masters:write'],
   WAREHOUSE_MGR: [...READ_ALL, 'inventory:write', 'fulfilment:write', 'procurement:write'],
   PURCHASE_MGR: [...READ_ALL, 'procurement:write', 'masters:write'],
-  FINANCE: [...READ_ALL, 'finance:write'],
-  APPROVER: [...READ_ALL, 'approvals:action', 'sales:approve'],
+  FINANCE: [...READ_ALL, 'finance:write', 'accounts:read'],
+  APPROVER: [...READ_ALL, 'approvals:action', 'sales:approve', 'accounts:read'],
 };
 
 export function permissionsFor(role: string): Permission[] {

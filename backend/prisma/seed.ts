@@ -14,6 +14,7 @@ import fs from 'fs';
 import path from 'path';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
+import { ensureSystemAccounts } from '../src/services/ledger';
 
 const prisma = new PrismaClient();
 const PASSWORD = process.env.SEED_PASSWORD || 'Welcome@123';
@@ -298,6 +299,9 @@ async function main() {
       await db.documentCounter.create({ data: { prefix, year: Number(y), value } });
     }
   }, { timeout: 120_000 });
+
+  await ensureSystemAccounts(prisma as any);
+  await prisma.costCentre.createMany({ data: [{ code: 'HO', name: 'Head Office' }, { code: 'SALES', name: 'Sales & Marketing' }, { code: 'OPS', name: 'Operations' }] });
 
   const users = await prisma.user.findMany({ select: { email: true, role: true } });
   console.log(`✅ Imported. Sign in with any of these users and the password "${PASSWORD}":`);

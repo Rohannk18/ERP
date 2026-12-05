@@ -108,6 +108,8 @@ model Customer {
   taxNumber       String   @default("")
   creditLimit     Float    @default(0)
   creditDays      Int      @default(30)
+  /// HARD = block orders over the limit, SOFT = warn only, NONE = no check
+  creditControl   String   @default("HARD")
   billingAddress  String   @default("")
   shippingAddress String   @default("")
   tier            String   @default("STANDARD")
@@ -147,6 +149,7 @@ model Product {
   name               String
   category           String
   uom                String   @default("NOS")
+  hsnCode            String   @default("")
   description        String   @default("")
   standardPrice      Float
   costPrice          Float
@@ -406,6 +409,7 @@ model PurchaseOrderItem {
   acceptedQty          Int           @default(0)
   rejectedQty          Int           @default(0)
   returnedQty          Int           @default(0)
+  billedQty            Int           @default(0)
   unitRate             Float
   taxRate              Float
   lineTotal            Float
@@ -707,4 +711,115 @@ model DebitNoteItem {
   taxRate             Float
   taxAmount           Float
   lineTotal           Float
+}
+
+// ───────────────────────────── Accounting (GL) ──────────────────────────────
+
+model Account {
+  id        String  @id @default(cuid())
+  code      String  @unique
+  name      String
+  /// ASSET | LIABILITY | EQUITY | INCOME | EXPENSE
+  type      String
+  group     String  @default("")
+  isSystem  Boolean @default(false)
+  isActive  Boolean @default(true)
+}
+
+model CostCentre {
+  id       String  @id @default(cuid())
+  code     String  @unique
+  name     String
+  isActive Boolean @default(true)
+}
+
+model JournalEntry {
+  id              String        @id @default(cuid())
+  voucherCode     String        @unique
+  date            String
+  /// SALES_INVOICE | RECEIPT | CREDIT_NOTE | VENDOR_BILL | VENDOR_PAYMENT | DEBIT_NOTE | PAYROLL | MANUAL
+  voucherType     String
+  referenceType   String?
+  referenceId     String?
+  narration       String        @default("")
+  /// GST nature of adjustment on manual vouchers (e.g. ITC_REVERSAL, RCM, OTHERS)
+  gstAdjustment   String?
+  createdByUserId String
+  createdAt       DateTime      @default(now())
+  lines           JournalLine[]
+  @@index([referenceId])
+}
+
+model JournalLine {
+  id             String       @id @default(cuid())
+  journalEntryId String
+  journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  accountId      String
+  partyType      String?
+  partyId        String?
+  costCentreId   String?
+  debit          Float        @default(0)
+  credit         Float        @default(0)
+  description    String       @default("")
+  @@index([accountId])
+}
+
+// ─────────────────────────────── Payables ───────────────────────────────────
+
+model VendorBill {
+  id                  String           @id @default(cuid())
+  billCode            String           @unique
+  vendorInvoiceNumber String
+  vendorInvoiceDate   String
+  vendorId            String
+  vendorName          String?
+  purchaseOrderId     String?
+  poCode              String?
+  billDate            String
+  dueDate             String
+  subtotal            Float
+  taxTotal            Float
+  grandTotal          Float
+  paidAmount          Float            @default(0)
+  balanceAmount       Float
+  /// APPROVED | ON_HOLD (match variance) | PARTIALLY_PAID | PAID | REJECTED
+  status              String           @default("APPROVED")
+  /// MATCHED | VARIANCE | NO_PO
+  matchStatus         String           @default("MATCHED")
+  matchNotes          String?
+  costCentreId        String?
+  createdByUserId     String
+  createdAt           DateTime         @default(now())
+  items               VendorBillItem[]
+  @@unique([vendorId, vendorInvoiceNumber])
+}
+
+model VendorBillItem {
+  id                  String     @id @default(cuid())
+  vendorBillId        String
+  vendorBill          VendorBill @relation(fields: [vendorBillId], references: [id], onDelete: Cascade)
+  purchaseOrderItemId String?
+  productId           String?
+  description         String
+  quantity            Float
+  unitRate            Float
+  poRate              Float?
+  taxRate             Float
+  taxAmount           Float
+  lineTotal           Float
+}
+
+model VendorPayment {
+  id                   String   @id @default(cuid())
+  paymentCode          String   @unique
+  vendorBillId         String
+  vendorId             String
+  amount               Float
+  paymentDate          String
+  paymentMode          String
+  transactionReference String   @default("")
+  notes                String?
+  createdByUserId      String
+  createdAt            DateTime @default(now())
+  @@index([vendorId])
 }

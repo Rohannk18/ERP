@@ -190,6 +190,20 @@ const EXPORTS: Record<string, { perm: Permission; cols: Col[]; rows: () => Promi
     cols: [{ header: 'PO', key: 'poCode', width: 16 }, { header: 'Date', key: 'orderDate', width: 12 }, { header: 'Vendor', key: 'vendorName', width: 32 }, { header: 'Warehouse', key: 'receivingWarehouseName', width: 28 }, { header: 'Expected', key: 'expectedDeliveryDate', width: 12 }, { header: 'Total', key: 'grandTotal', width: 14 }, { header: 'Status', key: 'status', width: 18 }],
     rows: () => prisma.purchaseOrder.findMany({ orderBy: { createdAt: 'desc' } }),
   },
+  'vendor-bills': {
+    perm: 'finance:read',
+    cols: [{ header: 'Bill', key: 'billCode', width: 16 }, { header: 'Vendor', key: 'vendorName', width: 30 }, { header: 'Vendor invoice', key: 'vendorInvoiceNumber', width: 18 }, { header: 'Invoice date', key: 'vendorInvoiceDate', width: 12 }, { header: 'PO', key: 'poCode', width: 16 }, { header: 'Due', key: 'dueDate', width: 12 }, { header: 'Taxable', key: 'subtotal', width: 14 }, { header: 'GST', key: 'taxTotal', width: 12 }, { header: 'Total', key: 'grandTotal', width: 14 }, { header: 'Balance', key: 'balanceAmount', width: 14 }, { header: 'Match', key: 'matchStatus', width: 12 }, { header: 'Status', key: 'status', width: 14 }],
+    rows: () => prisma.vendorBill.findMany({ orderBy: { createdAt: 'desc' } }),
+  },
+  journals: {
+    perm: 'accounts:read',
+    cols: [{ header: 'Voucher', key: 'voucherCode', width: 16 }, { header: 'Date', key: 'date', width: 12 }, { header: 'Type', key: 'voucherType', width: 16 }, { header: 'Account', key: 'account', width: 30 }, { header: 'Debit', key: 'debit', width: 14 }, { header: 'Credit', key: 'credit', width: 14 }, { header: 'Narration', key: 'narration', width: 40 }],
+    rows: async () => {
+      const [entries, accounts] = await Promise.all([prisma.journalEntry.findMany({ include: { lines: true }, orderBy: { date: 'desc' } }), prisma.account.findMany()]);
+      const name = new Map(accounts.map(a => [a.id, `${a.code} ${a.name}`]));
+      return entries.flatMap(e => e.lines.map(l => ({ voucherCode: e.voucherCode, date: e.date, voucherType: e.voucherType, account: name.get(l.accountId), debit: l.debit, credit: l.credit, narration: e.narration })));
+    },
+  },
   'receivables-ageing': {
     perm: 'finance:read',
     cols: [{ header: 'Customer', key: 'customerName', width: 32 }, { header: 'Invoice', key: 'invoiceCode', width: 16 }, { header: 'Due date', key: 'dueDate', width: 12 }, { header: 'Days overdue', key: 'daysOverdue' }, { header: 'Bucket', key: 'bucket', width: 12 }, { header: 'Balance', key: 'balanceAmount', width: 14 }],

@@ -24,6 +24,9 @@ import { ReportsPage } from './pages/Reports/ReportsPage';
 import { SettingsPage } from './pages/Settings/SettingsPage';
 import { StockOperationsPage } from './pages/StockOps/StockOperationsPage';
 import { ReturnsPage } from './pages/Returns/ReturnsPage';
+import { PayablesPage } from './pages/Payables/PayablesPage';
+import { AccountingPage } from './pages/Accounting/AccountingPage';
+import { GstPage } from './pages/Gst/GstPage';
 
 function Shell() {
   const { authReady, isAuthenticated } = useApp();
@@ -71,6 +74,9 @@ function Shell() {
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/inventory/operations" element={<StockOperationsPage />} />
                 <Route path="/returns" element={<ReturnsPage />} />
+                <Route path="/payables" element={<PayablesPage />} />
+                <Route path="/accounting" element={<AccountingPage />} />
+                <Route path="/gst" element={<GstPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>

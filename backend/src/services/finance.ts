@@ -4,6 +4,7 @@ import { logActivity, notifyRole } from '../lib/audit';
 import { nextCode } from '../lib/codes';
 import { addDays, inr, round2, today } from '../lib/util';
 import { loadOrder } from './orders';
+import { postJournal } from './ledger';
 
 /**
  * Invoice what has not been invoiced yet. Dispatched quantities are billed first;
@@ -69,6 +70,18 @@ export async function generateInvoiceForOrder(db: Db, orderId: string, userId: s
   for (const { item, qty } of lines) {
     await db.salesOrderItem.update({ where: { id: item.id }, data: { invoicedQty: item.invoicedQty + qty } });
   }
+  await postJournal(db, {
+    voucherType: 'SALES_INVOICE',
+    referenceType: 'INVOICE',
+    referenceId: invoice.id,
+    narration: `Sales invoice ${invoiceCode} to ${order.customerName ?? ''}`,
+    userId,
+    lines: [
+      { account: 'AR', debit: grandTotal, partyType: 'CUSTOMER', partyId: order.customerId },
+      { account: 'SALES', credit: subtotal },
+      { account: 'GST_OUTPUT', credit: taxTotal },
+    ],
+  });
   const fullyInvoiced = (await loadOrder(db, order.id)).items.every(i => i.invoicedQty >= i.orderedQty);
   if (fullyInvoiced) await db.salesOrder.update({ where: { id: order.id }, data: { status: 'INVOICED' } });
 
@@ -143,6 +156,18 @@ export async function recordInvoicePayment(
       notes: p.notes,
     },
   });
+  await postJournal(db, {
+    date: p.paymentDate,
+    voucherType: 'RECEIPT',
+    referenceType: 'PAYMENT',
+    referenceId: payment.id,
+    narration: `Receipt ${paymentCode} against ${invoice.invoiceCode} (${p.paymentMode})`,
+    userId: p.userId,
+    lines: [
+      { account: 'BANK', debit: p.amountPaid },
+      { account: 'AR', credit: p.amountPaid, partyType: 'CUSTOMER', partyId: invoice.customerId },
+    ],
+  });
   const paidAmount = round2(invoice.paidAmount + p.amountPaid);
   const balanceAmount = round2(Math.max(0, invoice.grandTotal - paidAmount));
   const updatedInvoice = await db.salesInvoice.update({
@@ -186,6 +211,18 @@ export async function recordOrderPayment(
       bankAccount: p.bankAccount,
       notes: p.notes ?? `Advance payment for Sales Order ${order.orderCode}`,
     },
+  });
+  await postJournal(db, {
+    date: p.paymentDate,
+    voucherType: 'RECEIPT',
+    referenceType: 'PAYMENT',
+    referenceId: payment.id,
+    narration: `Advance ${paymentCode} against order ${order.orderCode} (${p.paymentMode})`,
+    userId: p.userId,
+    lines: [
+      { account: 'BANK', debit: p.amountPaid },
+      { account: 'AR', credit: p.amountPaid, partyType: 'CUSTOMER', partyId: order.customerId },
+    ],
   });
   const updated = await refreshOrderPayment(db, order.id);
   await logActivity(db, {

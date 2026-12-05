@@ -11,6 +11,7 @@ import { operationsRouter } from './modules/operations';
 import { systemRouter } from './modules/system';
 import { documentsRouter } from './modules/documents';
 import { stockOpsRouter } from './modules/stockOps';
+import { accountingRouter } from './modules/accounting';
 
 export function createApp() {
   const app = express();
@@ -36,7 +37,7 @@ export function createApp() {
 
   app.use('/api/auth', authRouter);
   // Everything below requires a signed-in user.
-  app.use('/api', authenticate, mastersRouter, salesRouter, operationsRouter, systemRouter, documentsRouter, stockOpsRouter);
+  app.use('/api', authenticate, mastersRouter, salesRouter, operationsRouter, systemRouter, documentsRouter, stockOpsRouter, accountingRouter);
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found', code: 'NOT_FOUND' }));
   app.use(errorHandler);
   return app;

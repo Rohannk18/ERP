@@ -384,12 +384,15 @@ salesRouter.post('/quotations/:id/accept', write, ah(async (req, res) => {
     const customer = await db.customer.findUnique({ where: { id: q.customerId } });
     if (!customer) throw notFound('Customer');
 
-    // Credit control: outstanding receivables + this order must stay within the limit.
-    if (customer.creditLimit > 0) {
+    // Credit control: outstanding receivables + open orders + this order vs the limit.
+    let creditWarning: string | undefined;
+    if (customer.creditLimit > 0 && customer.creditControl !== 'NONE') {
       const outstanding = (await db.salesInvoice.aggregate({ where: { customerId: customer.id }, _sum: { balanceAmount: true } }))._sum.balanceAmount ?? 0;
       const exposure = outstanding + q.grandTotal - body.advancePaymentAmount;
       if (exposure > customer.creditLimit) {
-        throw badRequest(`Credit limit exceeded for ${customer.companyName}: exposure ${inr(round2(exposure))} vs limit ${inr(customer.creditLimit)}. Collect an advance or raise the limit.`);
+        const msg = `Credit limit exceeded for ${customer.companyName}: exposure ${inr(round2(exposure))} vs limit ${inr(customer.creditLimit)}.`;
+        if (customer.creditControl === 'HARD') throw badRequest(`${msg} Collect an advance or raise the limit.`);
+        creditWarning = msg;
       }
     }
 
@@ -449,7 +452,8 @@ salesRouter.post('/quotations/:id/accept', write, ah(async (req, res) => {
     if ((await getSettings(db)).autoStockCheckOnApproval) {
       order = (await runStockCheck(db, order.id, actor(req))).order;
     }
-    return { quote, order };
+    if (creditWarning) await logActivity(db, { entityType: 'SALES_ORDER', entityId: order.id, userId: actor(req), action: 'CREDIT_LIMIT_WARNING', notes: creditWarning });
+    return { quote, order, creditWarning };
   });
   res.json(result);
 }));

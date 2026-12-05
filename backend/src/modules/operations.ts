@@ -9,7 +9,10 @@ import { consolidateIndentsToPO } from '../services/procurement';
 import { createDispatch, deliverDispatch, processGoodsReceipt, updateExecution } from '../services/fulfilment';
 import { generateInvoiceForOrder, recordInvoicePayment } from '../services/finance';
 import { paymentSchema } from './sales';
-import { date, id, optStr, qty } from './schemas';
+import { date, id, optStr, posQty, qty } from './schemas';
+import { nextCode } from '../lib/codes';
+import { notFound } from '../lib/errors';
+import { logActivity, notifyRole } from '../lib/audit';
 
 export const operationsRouter = Router();
 
@@ -68,6 +71,29 @@ const procWrite = requirePermission('procurement:write');
 
 operationsRouter.get('/procurement/indents', procRead, ah(async (_req, res) => {
   res.json(await prisma.purchaseIndent.findMany({ include: { items: true }, orderBy: { createdAt: 'desc' } }));
+}));
+
+// Manual purchase requisition (stock replenishment, consumables, production material)
+operationsRouter.post('/procurement/indents', requirePermission('procurement:write', 'inventory:write'), ah(async (req, res) => {
+  const body = parseBody(
+    z.object({ requiredDate: date.optional(), items: z.array(z.object({ productId: id, quantity: posQty, warehouseId: id })).min(1) }),
+    req,
+  );
+  const indent = await tx(async db => {
+    const items = [];
+    for (const it of body.items) {
+      const [p, w] = await Promise.all([db.product.findUnique({ where: { id: it.productId } }), db.warehouse.findUnique({ where: { id: it.warehouseId } })]);
+      if (!p) throw notFound('Product');
+      if (!w) throw notFound('Warehouse');
+      items.push({ productId: p.id, productName: p.name, sku: p.sku, requiredQty: it.quantity, shortageQty: it.quantity, targetWarehouseId: w.id, targetWarehouseName: w.name, requiredDate: body.requiredDate ?? addDays(7), assignedVendorId: p.defaultVendorId ?? undefined });
+    }
+    const indentCode = await nextCode(db, 'IND');
+    const created = await db.purchaseIndent.create({ data: { indentCode, status: 'APPROVED', createdByUserId: actor(req), items: { create: items } }, include: { items: true } });
+    await logActivity(db, { entityType: 'PURCHASE_INDENT', entityId: created.id, userId: actor(req), action: 'INDENT_CREATED', newValues: { indentCode }, notes: `Manual purchase indent ${indentCode} raised` });
+    await notifyRole(db, 'PURCHASE_MGR', `New Purchase Requirement: ${indentCode}`, `${items.length} line(s) requested.`, '/procurement');
+    return created;
+  });
+  res.status(201).json(indent);
 }));
 
 operationsRouter.post('/procurement/indents/consolidate', procWrite, ah(async (req, res) => {

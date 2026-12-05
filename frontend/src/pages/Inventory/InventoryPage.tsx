@@ -21,6 +21,7 @@ export const InventoryPage: React.FC = () => {
     sku: '',
     category: 'Mobiles',
     uom: 'NOS',
+    hsnCode: '',
     description: '',
     standardPrice: 15000,
     costPrice: 12000,
@@ -64,6 +65,7 @@ export const InventoryPage: React.FC = () => {
         sku: '',
         category: 'Mobiles',
         uom: 'NOS',
+        hsnCode: '',
         description: '',
         standardPrice: 15000,
         costPrice: 12000,
@@ -347,6 +349,16 @@ export const InventoryPage: React.FC = () => {
                       placeholder="Auto-generated if empty"
                       value={newProduct.sku}
                       onChange={e => setNewProduct({ ...newProduct, sku: e.target.value })}
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">HSN / SAC code</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. 85171300"
+                      value={newProduct.hsnCode}
+                      onChange={e => setNewProduct({ ...newProduct, hsnCode: e.target.value.replace(/\D/g, '') })}
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white font-mono"
                     />
                   </div>

@@ -16,7 +16,7 @@ import {
   ChevronRight,
   Sparkles,
   ArrowLeftRight,
-  Undo2,
+  Undo2, Receipt, BookOpen, Landmark,
 } from 'lucide-react';
 
 export const Sidebar: React.FC = () => {
@@ -45,7 +45,10 @@ export const Sidebar: React.FC = () => {
       title: 'Accounts & Governance',
       items: [
         { to: '/finance', label: 'Invoices & Payments', icon: DollarSign },
+        { to: '/payables', label: 'Payables & Vendor Bills', icon: Receipt },
         { to: '/returns', label: 'Returns & Credit Notes', icon: Undo2 },
+        { to: '/accounting', label: 'Accounting & Books', icon: BookOpen },
+        { to: '/gst', label: 'GST Returns', icon: Landmark },
         { to: '/approvals', label: 'Approvals Inbox', icon: CheckSquare },
         { to: '/reports', label: 'Analytics & Reports', icon: BarChart3 },
         { to: '/settings', label: 'System Automation', icon: Settings },

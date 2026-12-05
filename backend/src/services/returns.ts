@@ -5,6 +5,7 @@ import { nextCode } from '../lib/codes';
 import { inr, round2, today } from '../lib/util';
 import { changeStock, recordMovement } from './inventory';
 import { refreshOrderPayment } from './finance';
+import { postJournal } from './ledger';
 
 export const CREDIT_NOTE_REASONS = [
   'SALES_RETURN',
@@ -139,6 +140,18 @@ export async function createCreditNote(
     }
   }
 
+  await postJournal(db, {
+    voucherType: 'CREDIT_NOTE',
+    referenceType: 'CREDIT_NOTE',
+    referenceId: note.id,
+    narration: `Credit note ${creditNoteCode} against ${invoice.invoiceCode}`,
+    userId: p.userId,
+    lines: [
+      { account: 'SALES_RETURNS', debit: subtotal },
+      { account: 'GST_OUTPUT', debit: taxTotal },
+      { account: 'AR', credit: grandTotal, partyType: 'CUSTOMER', partyId: invoice.customerId },
+    ],
+  });
   const balanceAmount = round2(invoice.balanceAmount - applied);
   await db.salesInvoice.update({
     where: { id: invoice.id },
@@ -227,6 +240,18 @@ export async function createDebitNote(
       items: { create: lines },
     },
     include: { items: true },
+  });
+  await postJournal(db, {
+    voucherType: 'DEBIT_NOTE',
+    referenceType: 'DEBIT_NOTE',
+    referenceId: note.id,
+    narration: `Debit note ${debitNoteCode} on ${po.vendorName} for ${po.poCode}`,
+    userId: p.userId,
+    lines: [
+      { account: 'AP', debit: note.grandTotal, partyType: 'VENDOR', partyId: po.vendorId },
+      { account: 'PURCHASE_RETURNS', credit: subtotal },
+      { account: 'GST_INPUT', credit: taxTotal },
+    ],
   });
   await logActivity(db, {
     entityType: 'DEBIT_NOTE',
