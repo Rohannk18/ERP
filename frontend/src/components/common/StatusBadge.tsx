@@ -16,39 +16,39 @@ export const StatusBadge: React.FC<Props> = ({ status, size = 'md', showDot = tr
       case 'IN_REVIEW':
       case 'PENDING_APPROVAL':
       case 'PENDING':
-        return 'bg-amber-950/70 text-amber-300 border-amber-800/80 animate-pulse-subtle';
+        return 'bg-amber-50 text-amber-700 border-amber-200 animate-pulse-subtle';
       case 'APPROVED':
-        return 'bg-blue-950/70 text-blue-300 border-blue-800/80';
+        return 'bg-blue-50 text-blue-700 border-blue-200';
       case 'STOCK_CHECKING':
-        return 'bg-purple-950/70 text-purple-300 border-purple-800/80';
+        return 'bg-purple-50 text-purple-700 border-purple-200';
       case 'PARTIALLY_ALLOCATED':
-        return 'bg-orange-950/70 text-orange-300 border-orange-800/80';
+        return 'bg-orange-50 text-orange-700 border-orange-200';
       case 'PROCUREMENT_PENDING':
       case 'SHORTAGE':
-        return 'bg-rose-950/80 text-rose-300 border-rose-800/90 font-semibold';
+        return 'bg-rose-50 text-rose-700 border-rose-200 font-semibold';
       case 'FULLY_ALLOCATED':
       case 'READY_FOR_DISPATCH':
-        return 'bg-emerald-950/80 text-emerald-300 border-emerald-800/80 font-medium';
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200 font-medium';
       case 'PARTIALLY_DISPATCHED':
-        return 'bg-indigo-950/70 text-indigo-300 border-indigo-800/80';
+        return 'bg-indigo-50 text-indigo-700 border-indigo-200';
       case 'DISPATCHED':
-        return 'bg-cyan-950/70 text-cyan-300 border-cyan-800/80';
+        return 'bg-cyan-50 text-cyan-700 border-cyan-200';
       case 'IN_EXECUTION':
-        return 'bg-teal-950/70 text-teal-300 border-teal-800/80';
+        return 'bg-teal-50 text-teal-700 border-teal-200';
       case 'EXECUTED':
-        return 'bg-violet-950/70 text-violet-300 border-violet-800/80';
+        return 'bg-violet-50 text-violet-700 border-violet-200';
       case 'INVOICED':
       case 'PAID':
       case 'COMPLETED':
       case 'ACCEPTED':
       case 'QUALIFIED':
       case 'CONVERTED':
-        return 'bg-green-950/80 text-green-300 border-green-800/80 font-semibold';
+        return 'bg-green-50 text-green-700 border-green-200 font-semibold';
       case 'REJECTED':
       case 'CANCELLED':
       case 'UNQUALIFIED':
       case 'OVERDUE':
-        return 'bg-red-950/80 text-red-300 border-red-800/80';
+        return 'bg-red-50 text-red-700 border-red-200';
       default:
         return 'bg-slate-800 text-slate-300 border-slate-700';
     }

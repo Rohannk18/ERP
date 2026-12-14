@@ -148,8 +148,8 @@ export const EnquiriesPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <MessageSquareQuote className="w-6 h-6 text-purple-400" />
+          <h1 className="text-2xl font-bold text-slate-50 tracking-tight flex items-center gap-2">
+            <MessageSquareQuote className="w-6 h-6 text-purple-600" />
             Enquiry Management
           </h1>
           <p className="text-xs text-slate-400 mt-1">
@@ -159,7 +159,7 @@ export const EnquiriesPage: React.FC = () => {
 
         <button
           onClick={() => setCreateModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-medium text-xs shadow-lg shadow-purple-600/20 transition-all"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-medium text-xs shadow-sm transition-all"
         >
           <Plus className="w-4 h-4" />
           Create Formal Enquiry
@@ -181,7 +181,7 @@ export const EnquiriesPage: React.FC = () => {
       </div>
 
       {/* Enquiries Registry Table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="text-slate-400 uppercase tracking-wider border-b border-slate-800 bg-slate-950/60">
@@ -204,9 +204,9 @@ export const EnquiriesPage: React.FC = () => {
               ) : (
                 filteredEnquiries.map(enq => (
                   <tr key={enq.id} className="hover:bg-slate-800/50 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-bold text-purple-400">{enq.enquiryCode}</td>
+                    <td className="py-3.5 px-4 font-mono font-bold text-purple-600">{enq.enquiryCode}</td>
                     <td className="py-3.5 px-4">
-                      <div className="font-semibold text-white text-sm">{enq.customerName}</div>
+                      <div className="font-semibold text-slate-50 text-sm">{enq.customerName}</div>
                       <div className="text-slate-500 text-[11px]">Assigned: Sales Rep</div>
                     </td>
                     <td className="py-3.5 px-4 font-mono text-slate-300 flex items-center gap-1.5 mt-2">
@@ -230,7 +230,7 @@ export const EnquiriesPage: React.FC = () => {
                       {enq.status !== 'CONVERTED' && (
                         <button
                           onClick={() => handleCreateQuotationFromEnquiry(enq)}
-                          className="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-semibold text-xs transition-all flex items-center gap-1.5 ml-auto"
+                          className="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-emerald-700/30 text-amber-700 border border-amber-500/40 font-semibold text-xs transition-all flex items-center gap-1.5 ml-auto"
                         >
                           Generate Quotation <ArrowRight className="w-3.5 h-3.5" />
                         </button>
@@ -252,14 +252,14 @@ export const EnquiriesPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-slate-900 border border-slate-700 w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden"
+              className="bg-slate-900 border border-slate-700 w-full max-w-3xl rounded-xl shadow-sm overflow-hidden"
             >
               <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-850">
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-purple-400" />
+                <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                  <Plus className="w-4 h-4 text-purple-600" />
                   Create Customer Enquiry (RFQ)
                 </h3>
-                <button onClick={() => setCreateModalOpen(false)} className="text-slate-400 hover:text-white p-1">
+                <button onClick={() => setCreateModalOpen(false)} className="text-slate-400 hover:text-slate-50 p-1">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -271,7 +271,7 @@ export const EnquiriesPage: React.FC = () => {
                     <select
                       value={customerId}
                       onChange={e => setCustomerId(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-purple-500"
                     >
                       {customers.map(c => (
                         <option key={c.id} value={c.id}>{c.companyName} ({c.name})</option>
@@ -285,7 +285,7 @@ export const EnquiriesPage: React.FC = () => {
                       required
                       value={requiredDeliveryDate}
                       onChange={e => setRequiredDeliveryDate(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-purple-500"
                     />
                   </div>
                 </div>
@@ -293,14 +293,14 @@ export const EnquiriesPage: React.FC = () => {
                 {/* Dynamic Line Items Table */}
                 <div className="border border-slate-800 rounded-xl p-4 bg-slate-950/50 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                      <Box className="w-4 h-4 text-purple-400" />
+                    <span className="text-xs font-bold text-slate-50 uppercase tracking-wider flex items-center gap-2">
+                      <Box className="w-4 h-4 text-purple-600" />
                       Requirement Line Items
                     </span>
                     <button
                       type="button"
                       onClick={handleAddItemRow}
-                      className="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 text-xs font-semibold flex items-center gap-1 hover:bg-purple-500/30"
+                      className="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-700 text-xs font-semibold flex items-center gap-1 hover:bg-purple-500/30"
                     >
                       <Plus className="w-3.5 h-3.5" /> Add Row
                     </button>
@@ -313,7 +313,7 @@ export const EnquiriesPage: React.FC = () => {
                         <select
                           value={row.productId}
                           onChange={e => handleProductSelect(idx, e.target.value)}
-                          className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white"
+                          className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-50"
                         >
                           {products.map(p => (
                             <option key={p.id} value={p.id}>{p.name} ({p.sku})</option>
@@ -332,7 +332,7 @@ export const EnquiriesPage: React.FC = () => {
                             updated[idx].quantity = Number(e.target.value);
                             setItems(updated);
                           }}
-                          className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white"
+                          className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-50"
                         />
                       </div>
 
@@ -346,7 +346,7 @@ export const EnquiriesPage: React.FC = () => {
                             updated[idx].unit = e.target.value;
                             setItems(updated);
                           }}
-                          className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white"
+                          className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-50"
                         />
                       </div>
 
@@ -359,7 +359,7 @@ export const EnquiriesPage: React.FC = () => {
                             updated[idx].targetWarehouseId = e.target.value;
                             setItems(updated);
                           }}
-                          className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white"
+                          className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-50"
                         >
                           {warehouses.map(w => (
                             <option key={w.id} value={w.id}>{w.name}</option>
@@ -372,7 +372,7 @@ export const EnquiriesPage: React.FC = () => {
                           type="button"
                           onClick={() => handleRemoveItemRow(idx)}
                           disabled={items.length <= 1}
-                          className="text-slate-500 hover:text-rose-400 p-1 disabled:opacity-30"
+                          className="text-slate-500 hover:text-rose-600 p-1 disabled:opacity-30"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -388,7 +388,7 @@ export const EnquiriesPage: React.FC = () => {
                     value={remarks}
                     onChange={e => setRemarks(e.target.value)}
                     placeholder="Include specific delivery terms, client requirements..."
-                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500"
+                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-purple-500"
                   />
                 </div>
 
@@ -402,7 +402,7 @@ export const EnquiriesPage: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow-lg shadow-purple-600/30"
+                    className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow-sm"
                   >
                     Submit Enquiry
                   </button>

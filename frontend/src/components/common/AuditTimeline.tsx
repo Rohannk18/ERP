@@ -9,13 +9,13 @@ interface Props {
 export const AuditTimeline: React.FC<Props> = ({ logs }) => {
   const getActionColor = (action: string) => {
     if (action.includes('CREATED') || action.includes('APPROVED') || action.includes('CONFIRMED')) {
-      return 'bg-emerald-500/10 text-emerald-400 border-emerald-800';
+      return 'bg-emerald-500/10 text-emerald-600 border-emerald-200';
     }
     if (action.includes('ALLOCATED') || action.includes('DISPATCH')) {
-      return 'bg-blue-500/10 text-blue-400 border-blue-800';
+      return 'bg-blue-500/10 text-blue-600 border-blue-200';
     }
     if (action.includes('SHORTAGE') || action.includes('REJECTED')) {
-      return 'bg-rose-500/10 text-rose-400 border-rose-800';
+      return 'bg-rose-500/10 text-rose-600 border-rose-200';
     }
     return 'bg-slate-800 text-slate-300 border-slate-700';
   };

@@ -43,8 +43,8 @@ export const SalesOrdersPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <ShoppingBag className="w-6 h-6 text-emerald-400" />
+          <h1 className="text-2xl font-bold text-slate-50 tracking-tight flex items-center gap-2">
+            <ShoppingBag className="w-6 h-6 text-emerald-600" />
             Sales Orders Hub
           </h1>
           <p className="text-xs text-slate-400 mt-1">
@@ -86,7 +86,7 @@ export const SalesOrdersPage: React.FC = () => {
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
                 statusFilter === st
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50'
+                  ? 'bg-emerald-500/20 text-emerald-600 border border-emerald-500/50'
                   : 'bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-700'
               }`}
             >
@@ -97,7 +97,7 @@ export const SalesOrdersPage: React.FC = () => {
       </div>
 
       {/* Orders Table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="text-slate-400 uppercase tracking-wider border-b border-slate-800 bg-slate-950/60">
@@ -122,18 +122,18 @@ export const SalesOrdersPage: React.FC = () => {
               ) : (
                 filteredOrders.map(order => (
                   <tr key={order.id} className="hover:bg-slate-800/50 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-400 text-sm">
+                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-600 text-sm">
                       {order.orderCode}
                     </td>
                     <td className="py-3.5 px-4">
-                      <div className="font-semibold text-white">{order.customerName}</div>
+                      <div className="font-semibold text-slate-50">{order.customerName}</div>
                       <div className="text-slate-500 text-[11px] font-mono">Date: {order.orderDate}</div>
                     </td>
                     <td className="py-3.5 px-4 font-mono text-slate-300">
                       {order.expectedDeliveryDate}
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-400 text-sm">
-                      ₹{order.grandTotal.toLocaleString()}
+                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-600 text-sm">
+                      ₹{order.grandTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2">

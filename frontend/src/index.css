@@ -1,38 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  html { font-size: 15px; }
   body {
-    @apply bg-slate-900 text-slate-100 antialiased font-sans selection:bg-emerald-500 selection:text-white;
+    @apply bg-slate-950 text-slate-200 antialiased font-sans selection:bg-emerald-100 selection:text-emerald-900;
+    font-feature-settings: 'cv11', 'ss01';
   }
+  h1, h2, h3 { @apply text-slate-50; letter-spacing: -0.01em; }
+  input, select, textarea { color-scheme: light; }
 }
 
-/* Custom modern scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
+/* Scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cfd6e0; border-radius: 9999px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #aab4c3; background-clip: content-box; }
+aside ::-webkit-scrollbar-thumb { background: #2b3a54; background-clip: content-box; }
 
-::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.4);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.7);
-}
-
-/* Pulse animation for live indicators */
 @keyframes liveGlow {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.6; transform: scale(1.1); }
 }
+.live-indicator { animation: liveGlow 2s infinite ease-in-out; }
 
-.live-indicator {
-  animation: liveGlow 2s infinite ease-in-out;
-}
+/* Codes and amounts: keep Inter with aligned digits instead of a monospace font */
+.font-mono { font-family: 'Inter', system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+kbd.font-mono { font-size: 11px; }

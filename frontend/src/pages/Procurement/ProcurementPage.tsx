@@ -159,8 +159,8 @@ export const ProcurementPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Layers className="w-6 h-6 text-amber-400" />
+          <h1 className="text-2xl font-bold text-slate-50 tracking-tight flex items-center gap-2">
+            <Layers className="w-6 h-6 text-amber-600" />
             Procurement & Consignment Receiving
           </h1>
           <p className="text-xs text-slate-400 mt-1">
@@ -171,7 +171,7 @@ export const ProcurementPage: React.FC = () => {
         {selectedIndentItemIds.length > 0 && activeTab === 'indents' && (
           <button
             onClick={() => setConsolidateModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow-lg shadow-amber-600/30 transition-all animate-pulse"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all animate-pulse"
           >
             <Boxes className="w-4 h-4" />
             Consolidate ({selectedIndentItemIds.length}) into Purchase Order
@@ -185,7 +185,7 @@ export const ProcurementPage: React.FC = () => {
           onClick={() => setActiveTab('indents')}
           className={`px-4 py-2 rounded-t-xl text-xs font-semibold transition-all border-b-2 ${
             activeTab === 'indents'
-              ? 'bg-slate-900 text-amber-400 border-amber-500'
+              ? 'bg-slate-900 text-amber-600 border-amber-500'
               : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-850'
           }`}
         >
@@ -195,7 +195,7 @@ export const ProcurementPage: React.FC = () => {
           onClick={() => setActiveTab('orders')}
           className={`px-4 py-2 rounded-t-xl text-xs font-semibold transition-all border-b-2 ${
             activeTab === 'orders'
-              ? 'bg-slate-900 text-amber-400 border-amber-500'
+              ? 'bg-slate-900 text-amber-600 border-amber-500'
               : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-850'
           }`}
         >
@@ -205,7 +205,7 @@ export const ProcurementPage: React.FC = () => {
           onClick={() => setActiveTab('receipts')}
           className={`px-4 py-2 rounded-t-xl text-xs font-semibold transition-all border-b-2 ${
             activeTab === 'receipts'
-              ? 'bg-slate-900 text-amber-400 border-amber-500'
+              ? 'bg-slate-900 text-amber-600 border-amber-500'
               : 'text-slate-400 hover:text-slate-200 border-transparent hover:bg-slate-850'
           }`}
         >
@@ -215,10 +215,10 @@ export const ProcurementPage: React.FC = () => {
 
       {/* Tab 1: Shortage Indents Pool */}
       {activeTab === 'indents' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
           <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Boxes className="w-4 h-4 text-amber-400" />
+            <h3 className="text-sm font-bold text-slate-50 flex items-center gap-2">
+              <Boxes className="w-4 h-4 text-amber-600" />
               Aggregated Shortage Indents from Sales Orders
             </h3>
             <span className="text-xs text-slate-400">Select checkboxes to consolidate multiple indents for the same vendor into a single PO.</span>
@@ -254,16 +254,16 @@ export const ProcurementPage: React.FC = () => {
                             checked={selectedIndentItemIds.includes(item.id)}
                             onChange={() => handleToggleIndentItem(item.id)}
                             disabled={item.status === 'RECEIVED'}
-                            className="w-4 h-4 rounded text-amber-500 focus:ring-amber-400"
+                            className="w-4 h-4 rounded text-amber-500 focus:ring-amber-500"
                           />
                         </td>
-                        <td className="py-3.5 px-4 font-mono font-bold text-amber-400">{ind.indentCode}</td>
+                        <td className="py-3.5 px-4 font-mono font-bold text-amber-600">{ind.indentCode}</td>
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-white">{item.productName}</div>
+                          <div className="font-semibold text-slate-50">{item.productName}</div>
                           <div className="text-slate-500 font-mono text-[11px]">{item.sku}</div>
                         </td>
                         <td className="py-3.5 px-4 font-mono">{item.requiredQty}</td>
-                        <td className="py-3.5 px-4 font-mono font-bold text-rose-400">{item.shortageQty}</td>
+                        <td className="py-3.5 px-4 font-mono font-bold text-rose-600">{item.shortageQty}</td>
                         <td className="py-3.5 px-4">{item.targetWarehouseName}</td>
                         <td className="py-3.5 px-4">
                           <StatusBadge status={item.status} size="sm" />
@@ -280,7 +280,7 @@ export const ProcurementPage: React.FC = () => {
 
       {/* Tab 2: Purchase Orders */}
       {activeTab === 'orders' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="text-slate-400 uppercase tracking-wider border-b border-slate-800 bg-slate-950/60">
@@ -297,12 +297,12 @@ export const ProcurementPage: React.FC = () => {
               <tbody className="divide-y divide-slate-800 text-slate-300">
                 {purchaseOrders.map(po => (
                   <tr key={po.id} className="hover:bg-slate-800/50 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-bold text-purple-400 text-sm">{po.poCode}</td>
-                    <td className="py-3.5 px-4 font-semibold text-white">{po.vendorName}</td>
+                    <td className="py-3.5 px-4 font-mono font-bold text-purple-600 text-sm">{po.poCode}</td>
+                    <td className="py-3.5 px-4 font-semibold text-slate-50">{po.vendorName}</td>
                     <td className="py-3.5 px-4 text-slate-300">{po.receivingWarehouseName}</td>
                     <td className="py-3.5 px-4 font-mono">{po.expectedDeliveryDate}</td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-400 text-sm">
-                      ₹{po.grandTotal.toLocaleString()}
+                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-600 text-sm">
+                      ₹{po.grandTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                     </td>
                     <td className="py-3.5 px-4">
                       <StatusBadge status={po.status} />
@@ -327,7 +327,7 @@ export const ProcurementPage: React.FC = () => {
 
       {/* Tab 3: Goods Receipts (GRN) */}
       {activeTab === 'receipts' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="text-slate-400 uppercase tracking-wider border-b border-slate-800 bg-slate-950/60">
@@ -343,13 +343,13 @@ export const ProcurementPage: React.FC = () => {
               <tbody className="divide-y divide-slate-800 text-slate-300">
                 {goodsReceipts.map(grn => (
                   <tr key={grn.id} className="hover:bg-slate-800/50 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-400 text-sm">{grn.grnCode}</td>
-                    <td className="py-3.5 px-4 font-mono text-purple-400 font-bold">{grn.poCode}</td>
-                    <td className="py-3.5 px-4 font-semibold text-white">{grn.vendorName}</td>
+                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-600 text-sm">{grn.grnCode}</td>
+                    <td className="py-3.5 px-4 font-mono text-purple-600 font-bold">{grn.poCode}</td>
+                    <td className="py-3.5 px-4 font-semibold text-slate-50">{grn.vendorName}</td>
                     <td className="py-3.5 px-4">{grn.warehouseName}</td>
                     <td className="py-3.5 px-4 font-mono">{new Date(grn.receiptDate).toLocaleString('en-IN')}</td>
                     <td className="py-3.5 px-4">
-                      <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1 w-fit">
+                      <span className="bg-emerald-500/20 text-emerald-700 border border-emerald-500/40 px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1 w-fit">
                         <Sparkles className="w-3 h-3" /> Auto-Allocated to Waiting Orders
                       </span>
                     </td>
@@ -369,10 +369,10 @@ export const ProcurementPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-slate-900 border border-amber-500/50 w-full max-w-xl rounded-2xl shadow-2xl p-6 space-y-4"
+              className="bg-slate-900 border border-amber-500/50 w-full max-w-xl rounded-xl shadow-sm p-6 space-y-4"
             >
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Boxes className="w-5 h-5 text-amber-400" />
+              <h3 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                <Boxes className="w-5 h-5 text-amber-600" />
                 Purchase Consolidation Wizard
               </h3>
               <p className="text-xs text-slate-400">
@@ -385,7 +385,7 @@ export const ProcurementPage: React.FC = () => {
                   <select
                     value={consolidateVendorId}
                     onChange={e => setConsolidateVendorId(e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50 focus:outline-none focus:border-amber-500"
                   >
                     {vendors.map(v => (
                       <option key={v.id} value={v.id}>{v.companyName} (Rating: {v.performanceRating}★ • Lead: {v.leadTimeDays}d)</option>
@@ -399,7 +399,7 @@ export const ProcurementPage: React.FC = () => {
                     <select
                       value={consolidateWarehouseId}
                       onChange={e => setConsolidateWarehouseId(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50"
                     >
                       {warehouses.map(w => (
                         <option key={w.id} value={w.id}>{w.name}</option>
@@ -414,7 +414,7 @@ export const ProcurementPage: React.FC = () => {
                       required
                       value={expectedDate}
                       onChange={e => setExpectedDate(e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-50"
                     />
                   </div>
                 </div>
@@ -429,7 +429,7 @@ export const ProcurementPage: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-lg shadow-amber-600/30"
+                    className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"
                   >
                     Generate Purchase Order
                   </button>
@@ -448,14 +448,14 @@ export const ProcurementPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-slate-900 border border-emerald-500/50 w-full max-w-2xl rounded-2xl shadow-2xl p-6 space-y-4 max-h-[85vh] overflow-y-auto"
+              className="bg-slate-900 border border-emerald-500/50 w-full max-w-2xl rounded-xl shadow-sm p-6 space-y-4 max-h-[85vh] overflow-y-auto"
             >
-              <div className="flex items-center gap-3 text-emerald-400">
+              <div className="flex items-center gap-3 text-emerald-600">
                 <div className="p-2 rounded-lg bg-emerald-500/20">
                   <PackageCheck className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white">Receive Consignment & Quality Inspection</h3>
+                  <h3 className="text-base font-bold text-slate-50">Receive Consignment & Quality Inspection</h3>
                   <p className="text-xs text-slate-400">PO: {selectedPOForGRN.poCode} from {selectedPOForGRN.vendorName}</p>
                 </div>
               </div>
@@ -469,7 +469,7 @@ export const ProcurementPage: React.FC = () => {
                       required
                       value={grnForm.vendorChallanNumber}
                       onChange={e => setGRNForm({ ...grnForm, vendorChallanNumber: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-white"
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-50"
                     />
                   </div>
                   <div>
@@ -479,17 +479,17 @@ export const ProcurementPage: React.FC = () => {
                       required
                       value={grnForm.vehicleNumber}
                       onChange={e => setGRNForm({ ...grnForm, vehicleNumber: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-white"
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-50"
                     />
                   </div>
                 </div>
 
                 {/* Items Receiving Table */}
                 <div className="border border-slate-800 rounded-xl p-4 bg-slate-950/60 space-y-3">
-                  <div className="text-xs font-bold text-white uppercase tracking-wider">Item Quality Acceptance</div>
+                  <div className="text-xs font-bold text-slate-50 uppercase tracking-wider">Item Quality Acceptance</div>
                   {grnForm.items.map((it, idx) => (
                     <div key={idx} className="p-3 bg-slate-900 rounded-lg border border-slate-800 space-y-2">
-                      <div className="flex justify-between text-xs text-white font-semibold">
+                      <div className="flex justify-between text-xs text-slate-50 font-semibold">
                         <span>{it.productName}</span>
                         <span className="text-slate-400 font-mono">Ordered: {it.orderedQty}</span>
                       </div>
@@ -505,7 +505,7 @@ export const ProcurementPage: React.FC = () => {
                               updated[idx].acceptedQty = Number(e.target.value);
                               setGRNForm({ ...grnForm, items: updated });
                             }}
-                            className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-emerald-400 font-bold font-mono"
+                            className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-emerald-600 font-bold font-mono"
                           />
                         </div>
                         <div>
@@ -519,7 +519,7 @@ export const ProcurementPage: React.FC = () => {
                               updated[idx].rejectedQty = Number(e.target.value);
                               setGRNForm({ ...grnForm, items: updated });
                             }}
-                            className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-rose-400 font-mono"
+                            className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-rose-600 font-mono"
                           />
                         </div>
                         <div>
@@ -532,7 +532,7 @@ export const ProcurementPage: React.FC = () => {
                               updated[idx].batchLotNumber = e.target.value;
                               setGRNForm({ ...grnForm, items: updated });
                             }}
-                            className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white font-mono"
+                            className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-50 font-mono"
                           />
                         </div>
                       </div>
@@ -550,7 +550,7 @@ export const ProcurementPage: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 flex items-center gap-1.5"
+                    className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5"
                   >
                     <Sparkles className="w-3.5 h-3.5" /> Confirm Receipt & Auto-Allocate
                   </button>

@@ -6,7 +6,10 @@ export type UserRole =
   | 'WAREHOUSE_MGR' 
   | 'PURCHASE_MGR' 
   | 'FINANCE' 
-  | 'APPROVER';
+  | 'APPROVER'
+  | 'PRODUCTION_MGR'
+  | 'SERVICE_MGR'
+  | 'HR_MGR';
 
 export interface User {
   id: string;

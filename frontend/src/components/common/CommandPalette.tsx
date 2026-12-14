@@ -40,7 +40,7 @@ export const CommandPalette: React.FC = () => {
         }
 
         const filteredOrders = orders.filter(o => o.orderCode.toLowerCase().includes(q) || o.customerName?.toLowerCase().includes(q))
-          .map(o => ({ type: 'Order', title: o.orderCode, subtitle: `${o.customerName} • ₹${o.grandTotal.toLocaleString()}`, link: `/sales/orders/${o.id}`, icon: ShoppingBag }));
+          .map(o => ({ type: 'Order', title: o.orderCode, subtitle: `${o.customerName} • ₹${o.grandTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`, link: `/sales/orders/${o.id}`, icon: ShoppingBag }));
 
         const filteredQuotes = quotes.filter(qt => qt.quotationCode.toLowerCase().includes(q) || qt.customerName?.toLowerCase().includes(q))
           .map(qt => ({ type: 'Quotation', title: `${qt.quotationCode}-V${qt.versionNumber}`, subtitle: `${qt.customerName} • ${qt.commercialStatus}`, link: `/sales/quotations`, icon: FileText }));
@@ -49,7 +49,7 @@ export const CommandPalette: React.FC = () => {
           .map(l => ({ type: 'Lead', title: l.leadCode, subtitle: `${l.companyName} • ${l.status}`, link: `/sales/leads`, icon: User }));
 
         const filteredProducts = products.filter(p => p.sku.toLowerCase().includes(q) || p.name.toLowerCase().includes(q))
-          .map(p => ({ type: 'Product', title: p.name, subtitle: `${p.sku} • Stock: ₹${p.standardPrice.toLocaleString()}`, link: `/inventory/products`, icon: Box }));
+          .map(p => ({ type: 'Product', title: p.name, subtitle: `${p.sku} • Stock: ₹${p.standardPrice.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`, link: `/inventory/products`, icon: Box }));
 
         setResults([...filteredOrders, ...filteredQuotes, ...filteredLeads, ...filteredProducts].slice(0, 8));
       } catch (e) {
@@ -73,7 +73,7 @@ export const CommandPalette: React.FC = () => {
         initial={{ opacity: 0, scale: 0.95, y: -10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: -10 }}
-        className="bg-slate-900 border border-slate-700 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden"
+        className="bg-slate-900 border border-slate-700 w-full max-w-2xl rounded-xl shadow-sm overflow-hidden"
       >
         {/* Search input bar */}
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800">
@@ -84,7 +84,7 @@ export const CommandPalette: React.FC = () => {
             placeholder="Type a command or search across Orders, Quotations, Leads, Products..."
             value={query}
             onChange={e => setQuery(e.target.value)}
-            className="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none"
+            className="flex-1 bg-transparent text-sm text-slate-50 placeholder-slate-500 focus:outline-none"
           />
           <button
             onClick={() => setCommandPaletteOpen(false)}
@@ -114,11 +114,11 @@ export const CommandPalette: React.FC = () => {
                     className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-slate-800/80 transition-colors text-left group"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-slate-800 group-hover:bg-emerald-500/20 text-slate-400 group-hover:text-emerald-400 transition-colors">
+                      <div className="p-2 rounded-lg bg-slate-800 group-hover:bg-emerald-500/20 text-slate-400 group-hover:text-emerald-600 transition-colors">
                         <Icon className="w-4 h-4" />
                       </div>
                       <div>
-                        <div className="text-sm font-semibold text-white group-hover:text-emerald-400 transition-colors">
+                        <div className="text-sm font-semibold text-slate-50 group-hover:text-emerald-600 transition-colors">
                           {item.title}
                         </div>
                         <div className="text-xs text-slate-400">{item.subtitle}</div>
@@ -128,7 +128,7 @@ export const CommandPalette: React.FC = () => {
                       <span className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded uppercase font-medium">
                         {item.type}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-slate-600 group-hover:text-emerald-400 transition-colors" />
+                      <ArrowRight className="w-4 h-4 text-slate-600 group-hover:text-emerald-600 transition-colors" />
                     </div>
                   </button>
                 );

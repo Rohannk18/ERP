@@ -71,7 +71,7 @@ export const ProgressStepper: React.FC<Props> = ({ status, allocationProgress = 
   ];
 
   return (
-    <div className="w-full bg-slate-800/80 border border-slate-700/80 rounded-xl p-4 shadow-lg backdrop-blur-sm">
+    <div className="w-full bg-slate-800/80 border border-slate-700/80 rounded-xl p-4 shadow-sm backdrop-blur-sm">
       <div className="flex items-center justify-between overflow-x-auto pb-2 scrollbar-none">
         {steps.map((step, idx) => {
           const isLast = idx === steps.length - 1;
@@ -84,9 +84,9 @@ export const ProgressStepper: React.FC<Props> = ({ status, allocationProgress = 
                   animate={{ scale: 1 }}
                   className={`w-9 h-9 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${
                     step.isComplete
-                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400 shadow-md shadow-emerald-500/20'
+                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-600 shadow-md shadow-emerald-500/20'
                       : step.isCurrent
-                      ? 'bg-amber-500/20 border-amber-400 text-amber-300 ring-4 ring-amber-500/20 animate-pulse'
+                      ? 'bg-amber-500/20 border-amber-400 text-amber-700 ring-4 ring-amber-500/20 animate-pulse'
                       : 'bg-slate-900 border-slate-700 text-slate-500'
                   }`}
                 >
@@ -99,11 +99,11 @@ export const ProgressStepper: React.FC<Props> = ({ status, allocationProgress = 
                   )}
                 </motion.div>
 
-                <span className={`text-xs font-medium mt-2 ${step.isComplete ? 'text-slate-200' : step.isCurrent ? 'text-amber-300 font-semibold' : 'text-slate-500'}`}>
+                <span className={`text-xs font-medium mt-2 ${step.isComplete ? 'text-slate-200' : step.isCurrent ? 'text-amber-700 font-semibold' : 'text-slate-500'}`}>
                   {step.label}
                 </span>
                 {step.subLabel && (
-                  <span className={`text-[10px] mt-0.5 ${step.isCurrent ? 'text-amber-400' : 'text-slate-400'}`}>
+                  <span className={`text-[10px] mt-0.5 ${step.isCurrent ? 'text-amber-600' : 'text-slate-400'}`}>
                     {step.subLabel}
                   </span>
                 )}

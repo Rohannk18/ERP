@@ -8,6 +8,43 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Light theme: the slate scale is inverted so the existing dark-surface classes
+        // (bg-slate-900 cards, text-slate-200 body text …) render as a light UI.
+        slate: {
+          50: '#0f172a',
+          100: '#1e293b',
+          200: '#273449',
+          300: '#3f4b5e',
+          400: '#5d6b80',
+          500: '#8a94a6',
+          600: '#c5ccd8',
+          700: '#e3e7ee',
+          750: '#eceff4',
+          800: '#f2f4f7',
+          850: '#f8f9fb',
+          900: '#ffffff',
+          950: '#f4f6f9',
+        },
+        // Primary brand: deep blue (replaces the old emerald accent everywhere)
+        emerald: {
+          50: '#eef4ff',
+          100: '#dbe7fe',
+          200: '#bfd3fe',
+          300: '#93b4fd',
+          400: '#5b8def',
+          500: '#2f6fe4',
+          600: '#1f5fd6',
+          700: '#1a4fb3',
+          800: '#1b438f',
+          900: '#1c3a73',
+          950: '#142447',
+        },
+        navy: {
+          700: '#24324a',
+          800: '#1a2539',
+          900: '#121b2b',
+          950: '#0c1320',
+        },
         brand: {
           50: '#f0fdf4',
           100: '#dcfce7',
